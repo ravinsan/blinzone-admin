@@ -1,0 +1,194 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+
+import AdminLayout from "./components/layouts/AdminLayout";
+
+import Login from "./pages/Login";
+import Dashboard from "./pages/Dashboard";
+
+// Categories
+import CategoryIndex from "./pages/Categories/Index";
+import CategoryCreate from "./pages/Categories/Create";
+import CategoryEdit from "./pages/Categories/Edit";
+
+function PlaceholderPage({ title }: { title: string }) {
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+      <p className="text-sm text-slate-400">
+        Admin Panel
+      </p>
+
+      <h1 className="mt-2 text-2xl font-bold text-slate-800">
+        {title}
+      </h1>
+
+      <p className="mt-2 text-sm text-slate-500">
+        This page will be developed next.
+      </p>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <Routes>
+      {/* ================= LOGIN ================= */}
+      <Route
+        path="/login"
+        element={<Login />}
+      />
+
+      {/* ================= DASHBOARD ================= */}
+      <Route
+        path="/dashboard"
+        element={
+          <AdminLayout>
+            <Dashboard />
+          </AdminLayout>
+        }
+      />
+
+      {/* ================= CATEGORIES ================= */}
+
+      {/* Category Index */}
+      <Route
+        path="/categories"
+        element={
+          <AdminLayout>
+            <CategoryIndex />
+          </AdminLayout>
+        }
+      />
+
+      {/* Add Category */}
+      <Route
+        path="/categories/create"
+        element={
+          <AdminLayout>
+            <CategoryCreate />
+          </AdminLayout>
+        }
+      />
+
+      {/* Edit Category */}
+      <Route
+        path="/categories/:id/edit"
+        element={
+          <AdminLayout>
+            <CategoryEdit />
+          </AdminLayout>
+        }
+      />
+
+      {/* ================= VENDORS ================= */}
+
+      <Route
+        path="/vendors"
+        element={
+          <AdminLayout>
+            <PlaceholderPage title="All Vendors" />
+          </AdminLayout>
+        }
+      />
+
+      <Route
+        path="/vendors/create"
+        element={
+          <AdminLayout>
+            <PlaceholderPage title="Add Vendor" />
+          </AdminLayout>
+        }
+      />
+
+      {/* ================= SERVICES ================= */}
+
+      <Route
+        path="/services"
+        element={
+          <AdminLayout>
+            <PlaceholderPage title="All Services" />
+          </AdminLayout>
+        }
+      />
+
+      <Route
+        path="/services/create"
+        element={
+          <AdminLayout>
+            <PlaceholderPage title="Add Service" />
+          </AdminLayout>
+        }
+      />
+
+      {/* ================= ENQUIRIES ================= */}
+
+      <Route
+        path="/enquiries"
+        element={
+          <AdminLayout>
+            <PlaceholderPage title="All Enquiries" />
+          </AdminLayout>
+        }
+      />
+
+      <Route
+        path="/enquiries/new"
+        element={
+          <AdminLayout>
+            <PlaceholderPage title="New Enquiries" />
+          </AdminLayout>
+        }
+      />
+
+      <Route
+        path="/enquiries/assigned"
+        element={
+          <AdminLayout>
+            <PlaceholderPage title="Assigned Enquiries" />
+          </AdminLayout>
+        }
+      />
+
+      {/* ================= SETTINGS ================= */}
+
+      <Route
+        path="/settings"
+        element={
+          <AdminLayout>
+            <PlaceholderPage title="General Settings" />
+          </AdminLayout>
+        }
+      />
+
+      <Route
+        path="/settings/profile"
+        element={
+          <AdminLayout>
+            <PlaceholderPage title="Profile Settings" />
+          </AdminLayout>
+        }
+      />
+
+      {/* ================= DEFAULT ================= */}
+
+      <Route
+        path="/"
+        element={
+          <Navigate
+            to="/dashboard"
+            replace
+          />
+        }
+      />
+
+      <Route
+        path="*"
+        element={
+          <Navigate
+            to="/dashboard"
+            replace
+          />
+        }
+      />
+    </Routes>
+  );
+}
