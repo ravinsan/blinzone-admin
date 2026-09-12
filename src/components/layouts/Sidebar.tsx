@@ -507,7 +507,7 @@ export default function Sidebar({
                 Blinzone Admin
               </p>
 
-              <p className="mt-1 text-[11px] text-slate-500">
+              <p className="mt-1 text-[11px] text-slate-500">  .m,nmmmxvmmfmfbmfbbmbc.vmmb,vcmbmfbmmbmbmbm,,vbcmbmbcvkbfkljgfktrjhkgkhkghiqsuhshscjsd,
                 Manage your marketplace easily.
               </p>
             </div>
