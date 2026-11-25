@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
+import { categoryService } from "../../services/categoryService";
 
 import {
   ArrowDown,
@@ -20,6 +21,7 @@ type Category = {
   name: string;
   slug: string;
   parent: string;
+  image?: string | null;
   description: string;
   status: "Active" | "Inactive";
   createdAt: string;
@@ -36,129 +38,6 @@ type SortKey =
 
 type SortDirection = "asc" | "desc";
 
-const initialCategories: Category[] = [
-  {
-    id: 1,
-    name: "Home Appliance",
-    slug: "home-appliance",
-    parent: "Main Category",
-    description:
-      "Home appliance repair and maintenance services.",
-    status: "Active",
-    createdAt: "10 Sep 2026",
-  },
-  {
-    id: 2,
-    name: "AC Repair",
-    slug: "ac-repair",
-    parent: "Home Appliance",
-    description:
-      "Air conditioner repair and servicing.",
-    status: "Active",
-    createdAt: "09 Sep 2026",
-  },
-  {
-    id: 3,
-    name: "Refrigerator",
-    slug: "refrigerator",
-    parent: "Home Appliance",
-    description:
-      "Refrigerator repair and maintenance services.",
-    status: "Active",
-    createdAt: "08 Sep 2026",
-  },
-  {
-    id: 4,
-    name: "Washing Machine",
-    slug: "washing-machine",
-    parent: "Home Appliance",
-    description:
-      "Washing machine repair services.",
-    status: "Inactive",
-    createdAt: "07 Sep 2026",
-  },
-  {
-    id: 5,
-    name: "Electrical",
-    slug: "electrical",
-    parent: "Main Category",
-    description:
-      "Electrical installation and repair services.",
-    status: "Active",
-    createdAt: "06 Sep 2026",
-  },
-  {
-    id: 6,
-    name: "Plumbing",
-    slug: "plumbing",
-    parent: "Main Category",
-    description:
-      "Plumbing repair and installation services.",
-    status: "Active",
-    createdAt: "05 Sep 2026",
-  },
-  {
-    id: 7,
-    name: "House Construction",
-    slug: "house-construction",
-    parent: "Main Category",
-    description:
-      "Residential house construction services.",
-    status: "Active",
-    createdAt: "04 Sep 2026",
-  },
-  {
-    id: 8,
-    name: "Painting",
-    slug: "painting",
-    parent: "House Services",
-    description:
-      "Interior and exterior painting services.",
-    status: "Inactive",
-    createdAt: "03 Sep 2026",
-  },
-  {
-    id: 9,
-    name: "Carpenter",
-    slug: "carpenter",
-    parent: "House Services",
-    description:
-      "Furniture and carpentry related services.",
-    status: "Active",
-    createdAt: "02 Sep 2026",
-  },
-  {
-    id: 10,
-    name: "Cooler Repair",
-    slug: "cooler-repair",
-    parent: "Home Appliance",
-    description:
-      "Air cooler repair and servicing.",
-    status: "Active",
-    createdAt: "01 Sep 2026",
-  },
-  {
-    id: 11,
-    name: "Electrician",
-    slug: "electrician",
-    parent: "Electrical",
-    description:
-      "Home electrical repair and installation.",
-    status: "Active",
-    createdAt: "30 Aug 2026",
-  },
-  {
-    id: 12,
-    name: "Bathroom Plumbing",
-    slug: "bathroom-plumbing",
-    parent: "Plumbing",
-    description:
-      "Bathroom plumbing repair and installation.",
-    status: "Inactive",
-    createdAt: "29 Aug 2026",
-  },
-];
-
 const ITEMS_PER_PAGE = 5;
 
 export default function CategoryIndex() {
@@ -168,8 +47,13 @@ export default function CategoryIndex() {
   // STATES
   // =========================================================
 
-  const [categories, setCategories] =
-    useState<Category[]>(initialCategories);
+  const [categories, setCategories] = useState<Category[]>([]);
+
+  useEffect(() => {
+    categoryService.getAll().then((data) => {
+      setCategories(data || []);
+    });
+  }, []);
 
   const [search, setSearch] = useState("");
 
@@ -454,6 +338,12 @@ export default function CategoryIndex() {
       return;
     }
 
+    try {
+      await categoryService.toggleStatus(category.id);
+    } catch (error) {
+      console.error(error);
+    }
+
     setCategories((current) =>
       current.map((item) =>
         item.id === category.id
@@ -495,6 +385,12 @@ export default function CategoryIndex() {
 
     if (!result.isConfirmed) {
       return;
+    }
+
+    try {
+      await categoryService.delete(category.id);
+    } catch (error) {
+      console.error(error);
     }
 
     setCategories((current) =>
@@ -890,17 +786,26 @@ export default function CategoryIndex() {
                       {/* CATEGORY */}
 
                       <td className="px-5 py-4">
-                        <div>
-                          <p className="font-semibold text-slate-800">
-                            {category.name}
-                          </p>
+                        <div className="flex items-center gap-3">
+                          {category.image && (
+                            <img
+                              src={category.image}
+                              alt={category.name}
+                              className="h-10 w-10 flex-shrink-0 rounded-xl object-cover border border-slate-200"
+                            />
+                          )}
+                          <div>
+                            <p className="font-semibold text-slate-800">
+                              {category.name}
+                            </p>
 
-                          <p className="mt-0.5 text-xs text-slate-400">
-                            ID: #
-                            {
-                              category.id
-                            }
-                          </p>
+                            <p className="mt-0.5 text-xs text-slate-400">
+                              ID: #
+                              {
+                                category.id
+                              }
+                            </p>
+                          </div>
                         </div>
                       </td>
 

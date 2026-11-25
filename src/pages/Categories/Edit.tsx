@@ -2,43 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Save } from "lucide-react";
 import Swal from "sweetalert2";
-
-const dummyCategories = [
-  {
-    id: 1,
-    name: "Home Appliance",
-    slug: "home-appliance",
-    parent: "",
-    description:
-      "Home appliance repair and maintenance services.",
-    status: "Active",
-  },
-  {
-    id: 2,
-    name: "AC Repair",
-    slug: "ac-repair",
-    parent: "Home Appliance",
-    description: "Air conditioner repair and service.",
-    status: "Active",
-  },
-  {
-    id: 3,
-    name: "Refrigerator",
-    slug: "refrigerator",
-    parent: "Home Appliance",
-    description:
-      "Refrigerator repair and maintenance services.",
-    status: "Active",
-  },
-  {
-    id: 4,
-    name: "Washing Machine",
-    slug: "washing-machine",
-    parent: "Home Appliance",
-    description: "Washing machine repair services.",
-    status: "Active",
-  },
-];
+import { categoryService } from "../../services/categoryService";
 
 export default function CategoryEdit() {
   const navigate = useNavigate();
@@ -57,19 +21,19 @@ export default function CategoryEdit() {
   >({});
 
   useEffect(() => {
-    const category = dummyCategories.find(
-      (item) => item.id === Number(id)
-    );
+    if (!id) return;
 
-    if (category) {
-      setForm({
-        name: category.name,
-        slug: category.slug,
-        parent: category.parent,
-        description: category.description,
-        status: category.status,
-      });
-    }
+    categoryService.getById(id).then((category) => {
+      if (category) {
+        setForm({
+          name: category.name,
+          slug: category.slug,
+          parent: category.parent,
+          description: category.description,
+          status: category.status,
+        });
+      }
+    });
   }, [id]);
 
   const handleChange = (
@@ -111,6 +75,19 @@ export default function CategoryEdit() {
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
+    }
+
+    if (id) {
+      try {
+        await categoryService.update(id, {
+          name: form.name,
+          slug: form.slug,
+          description: form.description,
+          status: form.status === "Active" ? 1 : 0,
+        });
+      } catch (e: any) {
+        console.error(e);
+      }
     }
 
     await Swal.fire({

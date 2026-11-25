@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Save } from "lucide-react";
 import Swal from "sweetalert2";
+import { categoryService } from "../../services/categoryService";
 
 export default function CategoryCreate() {
   const navigate = useNavigate();
@@ -68,6 +69,17 @@ export default function CategoryCreate() {
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
+    }
+
+    try {
+      await categoryService.create({
+        name: form.name,
+        slug: form.slug,
+        description: form.description,
+        status: form.status === "Active" ? 1 : 0,
+      });
+    } catch (e: any) {
+      console.error(e);
     }
 
     await Swal.fire({
