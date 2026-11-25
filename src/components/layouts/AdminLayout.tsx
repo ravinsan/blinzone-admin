@@ -1,7 +1,9 @@
 import { useState, type ReactNode } from "react";
+import { Navigate } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
 import Footer from "./Footer";
+import { authService } from "../../services/authService";
 
 type AdminLayoutProps = {
   children: ReactNode;
@@ -10,6 +12,9 @@ type AdminLayoutProps = {
 export default function AdminLayout({
   children,
 }: AdminLayoutProps) {
+  if (!authService.isAuthenticated()) {
+    return <Navigate to="/login" replace />;
+  }
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);

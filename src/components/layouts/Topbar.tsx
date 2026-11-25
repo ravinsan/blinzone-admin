@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { authService } from "../../services/authService";
 import {
   Bell,
   ChevronDown,
@@ -24,9 +25,7 @@ export default function Topbar({
   const [profileOpen, setProfileOpen] = useState(false);
 
   const handleLogout = () => {
-    localStorage.removeItem("blinzone_admin");
-    sessionStorage.removeItem("blinzone_admin");
-
+    authService.logout();
     navigate("/login");
   };
 

@@ -11,7 +11,6 @@ import {
   Tag,
   Users,
   Wrench,
-  List,
   DollarSign,
   Ruler,
   Image,
