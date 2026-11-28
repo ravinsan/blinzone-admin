@@ -63,6 +63,9 @@ import SliderEdit from "./pages/Sliders/Edit";
 // Units
 import UnitIndex from "./pages/Units/Index";
 
+// Profile
+import Profile from "./pages/Profile/Index";
+
 function PlaceholderPage({ title }: { title: string }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
@@ -503,7 +506,16 @@ export default function App() {
         path="/settings/profile"
         element={
           <AdminLayout>
-            <PlaceholderPage title="Profile Settings" />
+            <Profile />
+          </AdminLayout>
+        }
+      />
+
+      <Route
+        path="/profile"
+        element={
+          <AdminLayout>
+            <Profile />
           </AdminLayout>
         }
       />

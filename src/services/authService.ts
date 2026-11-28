@@ -13,6 +13,8 @@ export interface AdminUser {
   mobile?: string | null;
   status?: number;
   role_id?: number;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface LoginResponseData {
