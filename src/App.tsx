@@ -60,6 +60,9 @@ import SliderIndex from "./pages/Sliders/Index";
 import SliderCreate from "./pages/Sliders/Create";
 import SliderEdit from "./pages/Sliders/Edit";
 
+// Units
+import UnitIndex from "./pages/Units/Index";
+
 function PlaceholderPage({ title }: { title: string }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
@@ -421,6 +424,18 @@ export default function App() {
       <Route
         path="/banners"
         element={<Navigate to="/sliders" replace />}
+      />
+
+      {/* ================= UNITS ================= */}
+
+      {/* Unit Index */}
+      <Route
+        path="/units"
+        element={
+          <AdminLayout>
+            <UnitIndex />
+          </AdminLayout>
+        }
       />
 
       {/* ================= ENQUIRIES ================= */}
