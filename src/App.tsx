@@ -25,6 +25,11 @@ import CityIndex from "./pages/Cities/Index";
 import CityCreate from "./pages/Cities/Create";
 import CityEdit from "./pages/Cities/Edit";
 
+// Delivery Zones
+import DeliveryZoneIndex from "./pages/DeliveryZones/Index";
+import DeliveryZoneCreate from "./pages/DeliveryZones/Create";
+import DeliveryZoneEdit from "./pages/DeliveryZones/Edit";
+
 function PlaceholderPage({ title }: { title: string }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
@@ -186,6 +191,38 @@ export default function App() {
         element={
           <AdminLayout>
             <CityEdit />
+          </AdminLayout>
+        }
+      />
+
+      {/* ================= DELIVERY ZONES ================= */}
+
+      {/* Delivery Zone Index */}
+      <Route
+        path="/delivery-zones"
+        element={
+          <AdminLayout>
+            <DeliveryZoneIndex />
+          </AdminLayout>
+        }
+      />
+
+      {/* Add Delivery Zone */}
+      <Route
+        path="/delivery-zones/create"
+        element={
+          <AdminLayout>
+            <DeliveryZoneCreate />
+          </AdminLayout>
+        }
+      />
+
+      {/* Edit Delivery Zone */}
+      <Route
+        path="/delivery-zones/:id/edit"
+        element={
+          <AdminLayout>
+            <DeliveryZoneEdit />
           </AdminLayout>
         }
       />
