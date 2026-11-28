@@ -43,20 +43,16 @@ export default function ServiceCreate() {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
-  const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [units, setUnits] = useState<UnitItem[]>([]);
   const [selectedVendor, setSelectedVendor] = useState<VendorItem | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<CategoryItem | null>(null);
+  const [selectedSubCategory, setSelectedSubCategory] = useState<CategoryItem | null>(null);
 
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // Load categories and units on mount
+  // Load units on mount
   useEffect(() => {
-    categoryService
-      .getAllList()
-      .then((data) => setCategories(data))
-      .catch((err) => console.error("Failed to load categories:", err));
-
     unitService
       .getAll()
       .then((data) => setUnits(data))
@@ -68,11 +64,30 @@ export default function ServiceCreate() {
     []
   );
 
+  const loadCategoryOptions = useCallback(
+    (query: string, pageNum: number) => categoryService.getOptions(query, pageNum),
+    []
+  );
+
+  const loadSubCategoryOptions = useCallback(
+    (query: string, pageNum: number) =>
+      categoryService.getSubCategoryOptions(form.category_id, query, pageNum),
+    [form.category_id]
+  );
+
   const handleChange = (field: string, value: any) => {
-    setForm((current) => ({
-      ...current,
-      [field]: value,
-    }));
+    setForm((current) => {
+      const updated = {
+        ...current,
+        [field]: value,
+      };
+      // Reset subcategory if category changes
+      if (field === "category_id" && current.category_id !== value) {
+        updated.subcategory_id = "";
+        setSelectedSubCategory(null);
+      }
+      return updated;
+    });
 
     setErrors((current) => ({
       ...current,
@@ -298,28 +313,81 @@ export default function ServiceCreate() {
               Category <span className="text-red-500">*</span>
             </label>
 
-            <div className="relative">
-              <select
-                id="category_id"
-                value={form.category_id}
-                onChange={(e) => handleChange("category_id", e.target.value)}
-                className={`h-11 w-full appearance-none rounded-xl border bg-white px-3 pr-8 text-sm font-medium text-slate-700 outline-none transition hover:border-slate-300 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 cursor-pointer ${
-                  errors.category_id ? "border-red-400 ring-2 ring-red-100" : "border-slate-200"
-                }`}
-              >
-                <option value="">Select a category...</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={String(c.id)}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-              <Tag className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            </div>
+            <AsyncSelect
+              value={form.category_id}
+              onChange={(val, opt) => {
+                handleChange("category_id", val);
+                setSelectedCategory(opt?.data || null);
+              }}
+              loadOptions={loadCategoryOptions}
+              placeholder="Search or select category..."
+              searchPlaceholder="Type category name..."
+              prefixIcon={<Tag className="h-4 w-4" />}
+              initialSelectedOption={
+                selectedCategory
+                  ? {
+                      value: String(selectedCategory.id),
+                      label: selectedCategory.name,
+                      subLabel:
+                        selectedCategory.parent && selectedCategory.parent !== "Main Category"
+                          ? `Parent: ${selectedCategory.parent}`
+                          : undefined,
+                      data: selectedCategory,
+                    }
+                  : null
+              }
+            />
 
             {errors.category_id && (
               <p className="mt-1 text-xs text-red-500">
                 {errors.category_id}
+              </p>
+            )}
+          </div>
+
+          {/* Subcategory Selection */}
+          <div>
+            <label
+              htmlFor="subcategory_id"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
+              Sub Category{" "}
+              <span className="text-xs text-slate-400 font-normal">
+                (optional)
+              </span>
+            </label>
+
+            <AsyncSelect
+              key={`subcategory-for-${form.category_id || 'none'}`}
+              value={form.subcategory_id}
+              onChange={(val, opt) => {
+                handleChange("subcategory_id", val);
+                setSelectedSubCategory(opt?.data || null);
+              }}
+              loadOptions={loadSubCategoryOptions}
+              disabled={!form.category_id}
+              isClearable={true}
+              placeholder={
+                !form.category_id
+                  ? "Select category first..."
+                  : "Search or select subcategory..."
+              }
+              searchPlaceholder="Type subcategory name..."
+              prefixIcon={<Tag className="h-4 w-4" />}
+              initialSelectedOption={
+                selectedSubCategory
+                  ? {
+                      value: String(selectedSubCategory.id),
+                      label: selectedSubCategory.name,
+                      data: selectedSubCategory,
+                    }
+                  : null
+              }
+            />
+
+            {errors.subcategory_id && (
+              <p className="mt-1 text-xs text-red-500">
+                {errors.subcategory_id}
               </p>
             )}
           </div>

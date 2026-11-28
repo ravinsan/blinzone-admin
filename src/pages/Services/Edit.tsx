@@ -14,7 +14,10 @@ import {
 import Swal from "sweetalert2";
 
 import { serviceService } from "../../services/serviceService";
-import { categoryService, type CategoryItem } from "../../services/categoryService";
+import {
+  categoryService,
+  type CategoryItem,
+} from "../../services/categoryService";
 import { vendorService, type VendorItem } from "../../services/vendorService";
 import { unitService, type UnitItem } from "../../services/unitService";
 import AsyncSelect from "../../components/ui/async-select";
@@ -45,21 +48,20 @@ export default function ServiceEdit() {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
-  const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [units, setUnits] = useState<UnitItem[]>([]);
   const [selectedVendor, setSelectedVendor] = useState<VendorItem | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<CategoryItem | null>(
+    null,
+  );
+  const [selectedSubCategory, setSelectedSubCategory] =
+    useState<CategoryItem | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // 1. Load categories and units on mount
+  // 1. Load units on mount
   useEffect(() => {
-    categoryService
-      .getAllList()
-      .then((data) => setCategories(data))
-      .catch((err) => console.error("Failed to load categories:", err));
-
     unitService
       .getAll()
       .then((data) => setUnits(data))
@@ -87,12 +89,20 @@ export default function ServiceEdit() {
         setForm({
           vendor_id: String(service.vendor_id || ""),
           category_id: String(service.category_id || ""),
-          subcategory_id: service.subcategory_id ? String(service.subcategory_id) : "",
+          subcategory_id: service.subcategory_id
+            ? String(service.subcategory_id)
+            : "",
           unit_id: service.unit_id ? String(service.unit_id) : "",
           name: service.name || "",
           slug: service.slug || "",
-          price: service.price !== null && service.price !== undefined ? String(service.price) : "",
-          max_price: service.max_price !== null && service.max_price !== undefined ? String(service.max_price) : "",
+          price:
+            service.price !== null && service.price !== undefined
+              ? String(service.price)
+              : "",
+          max_price:
+            service.max_price !== null && service.max_price !== undefined
+              ? String(service.max_price)
+              : "",
           short_description: service.short_description || "",
           description: service.description || "",
           experience: service.experience || "",
@@ -109,13 +119,39 @@ export default function ServiceEdit() {
         if (service.vendor) {
           setSelectedVendor({
             id: service.vendor.id,
-            business_name: service.vendor.business_name || service.vendor.name || "",
+            business_name:
+              service.vendor.business_name || service.vendor.name || "",
             owner_name: service.vendor.owner_name || "",
             phone: (service.vendor as any).phone || "",
             email: (service.vendor as any).email || "",
             status: "Active",
             createdAt: "-",
           } as VendorItem);
+        }
+
+        if (service.category) {
+          setSelectedCategory({
+            id: service.category.id,
+            name: service.category.name,
+            slug: service.category.slug || "",
+            parent: "Main Category",
+            description: "",
+            status: "Active",
+            createdAt: "-",
+          });
+        }
+
+        if (service.subcategory) {
+          setSelectedSubCategory({
+            id: service.subcategory.id,
+            name: service.subcategory.name,
+            slug: service.subcategory.slug || "",
+            parent: "",
+            parent_id: service.category_id,
+            description: "",
+            status: "Active",
+            createdAt: "-",
+          });
         }
       })
       .catch((err) => {
@@ -131,15 +167,36 @@ export default function ServiceEdit() {
   }, [id, navigate]);
 
   const loadVendorOptions = useCallback(
-    (query: string, pageNum: number) => vendorService.getOptions(query, pageNum),
-    []
+    (query: string, pageNum: number) =>
+      vendorService.getOptions(query, pageNum),
+    [],
+  );
+
+  const loadCategoryOptions = useCallback(
+    (query: string, pageNum: number) =>
+      categoryService.getOptions(query, pageNum),
+    [],
+  );
+
+  const loadSubCategoryOptions = useCallback(
+    (query: string, pageNum: number) =>
+      categoryService.getSubCategoryOptions(form.category_id, query, pageNum),
+    [form.category_id],
   );
 
   const handleChange = (field: string, value: any) => {
-    setForm((current) => ({
-      ...current,
-      [field]: value,
-    }));
+    setForm((current) => {
+      const updated = {
+        ...current,
+        [field]: value,
+      };
+      // Reset subcategory if category changes
+      if (field === "category_id" && current.category_id !== value) {
+        updated.subcategory_id = "";
+        setSelectedSubCategory(null);
+      }
+      return updated;
+    });
 
     setErrors((current) => ({
       ...current,
@@ -217,16 +274,21 @@ export default function ServiceEdit() {
       const payload = new FormData();
       payload.append("vendor_id", String(form.vendor_id));
       payload.append("category_id", String(form.category_id));
-      if (form.subcategory_id) payload.append("subcategory_id", String(form.subcategory_id));
+      if (form.subcategory_id)
+        payload.append("subcategory_id", String(form.subcategory_id));
       if (form.unit_id) payload.append("unit_id", String(form.unit_id));
       payload.append("name", form.name.trim());
       if (form.slug.trim()) payload.append("slug", form.slug.trim());
       if (form.price) payload.append("price", String(form.price));
       if (form.max_price) payload.append("max_price", String(form.max_price));
-      if (form.short_description.trim()) payload.append("short_description", form.short_description.trim());
-      if (form.description.trim()) payload.append("description", form.description.trim());
-      if (form.experience.trim()) payload.append("experience", form.experience.trim());
-      if (form.service_area.trim()) payload.append("service_area", form.service_area.trim());
+      if (form.short_description.trim())
+        payload.append("short_description", form.short_description.trim());
+      if (form.description.trim())
+        payload.append("description", form.description.trim());
+      if (form.experience.trim())
+        payload.append("experience", form.experience.trim());
+      if (form.service_area.trim())
+        payload.append("service_area", form.service_area.trim());
       if (form.pincode.trim()) payload.append("pincode", form.pincode.trim());
       payload.append("status", form.status === "Active" ? "1" : "0");
       payload.append("is_verified", form.is_verified ? "1" : "0");
@@ -274,10 +336,7 @@ export default function ServiceEdit() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="mb-1 flex items-center gap-2 text-sm text-slate-500">
-            <Link
-              to="/services"
-              className="transition hover:text-slate-800"
-            >
+            <Link to="/services" className="transition hover:text-slate-800">
               Services
             </Link>
             <span>/</span>
@@ -311,9 +370,7 @@ export default function ServiceEdit() {
         className="rounded-2xl border border-slate-200 bg-white shadow-sm"
       >
         <div className="border-b border-slate-100 px-6 py-5">
-          <h2 className="font-semibold text-slate-800">
-            Service Details
-          </h2>
+          <h2 className="font-semibold text-slate-800">Service Details</h2>
 
           <p className="mt-1 text-sm text-slate-500">
             Modify details below and save your changes.
@@ -349,8 +406,13 @@ export default function ServiceEdit() {
                   selectedVendor
                     ? {
                         value: String(selectedVendor.id),
-                        label: selectedVendor.business_name || selectedVendor.owner_name || `Vendor #${selectedVendor.id}`,
-                        subLabel: selectedVendor.owner_name ? `Owner: ${selectedVendor.owner_name}` : undefined,
+                        label:
+                          selectedVendor.business_name ||
+                          selectedVendor.owner_name ||
+                          `Vendor #${selectedVendor.id}`,
+                        subLabel: selectedVendor.owner_name
+                          ? `Owner: ${selectedVendor.owner_name}`
+                          : undefined,
                         data: selectedVendor,
                       }
                     : null
@@ -358,9 +420,7 @@ export default function ServiceEdit() {
               />
 
               {errors.vendor_id && (
-                <p className="mt-1 text-xs text-red-500">
-                  {errors.vendor_id}
-                </p>
+                <p className="mt-1 text-xs text-red-500">{errors.vendor_id}</p>
               )}
             </div>
 
@@ -373,28 +433,82 @@ export default function ServiceEdit() {
                 Category <span className="text-red-500">*</span>
               </label>
 
-              <div className="relative">
-                <select
-                  id="category_id"
-                  value={form.category_id}
-                  onChange={(e) => handleChange("category_id", e.target.value)}
-                  className={`h-11 w-full appearance-none rounded-xl border bg-white px-3 pr-8 text-sm font-medium text-slate-700 outline-none transition hover:border-slate-300 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 cursor-pointer ${
-                    errors.category_id ? "border-red-400 ring-2 ring-red-100" : "border-slate-200"
-                  }`}
-                >
-                  <option value="">Select a category...</option>
-                  {categories.map((c) => (
-                    <option key={c.id} value={String(c.id)}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-                <Tag className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              </div>
+              <AsyncSelect
+                value={form.category_id}
+                onChange={(val, opt) => {
+                  handleChange("category_id", val);
+                  setSelectedCategory(opt?.data || null);
+                }}
+                loadOptions={loadCategoryOptions}
+                placeholder="Search or select category..."
+                searchPlaceholder="Type category name..."
+                prefixIcon={<Tag className="h-4 w-4" />}
+                initialSelectedOption={
+                  selectedCategory
+                    ? {
+                        value: String(selectedCategory.id),
+                        label: selectedCategory.name,
+                        subLabel:
+                          selectedCategory.parent &&
+                          selectedCategory.parent !== "Main Category"
+                            ? `Parent: ${selectedCategory.parent}`
+                            : undefined,
+                        data: selectedCategory,
+                      }
+                    : null
+                }
+              />
 
               {errors.category_id && (
                 <p className="mt-1 text-xs text-red-500">
                   {errors.category_id}
+                </p>
+              )}
+            </div>
+
+            {/* Subcategory Selection */}
+            <div>
+              <label
+                htmlFor="subcategory_id"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
+                Sub Category{" "}
+                <span className="text-xs text-slate-400 font-normal">
+                  (optional)
+                </span>
+              </label>
+
+              <AsyncSelect
+                key={`subcategory-for-${form.category_id || "none"}`}
+                value={form.subcategory_id}
+                onChange={(val, opt) => {
+                  handleChange("subcategory_id", val);
+                  setSelectedSubCategory(opt?.data || null);
+                }}
+                loadOptions={loadSubCategoryOptions}
+                disabled={!form.category_id}
+                isClearable={true}
+                placeholder={
+                  !form.category_id
+                    ? "Select category first..."
+                    : "Search or select subcategory..."
+                }
+                searchPlaceholder="Type subcategory name..."
+                prefixIcon={<Tag className="h-4 w-4" />}
+                initialSelectedOption={
+                  selectedSubCategory
+                    ? {
+                        value: String(selectedSubCategory.id),
+                        label: selectedSubCategory.name,
+                        data: selectedSubCategory,
+                      }
+                    : null
+                }
+              />
+
+              {errors.subcategory_id && (
+                <p className="mt-1 text-xs text-red-500">
+                  {errors.subcategory_id}
                 </p>
               )}
             </div>
@@ -425,9 +539,7 @@ export default function ServiceEdit() {
               </div>
 
               {errors.name && (
-                <p className="mt-1 text-xs text-red-500">
-                  {errors.name}
-                </p>
+                <p className="mt-1 text-xs text-red-500">{errors.name}</p>
               )}
             </div>
 
@@ -437,7 +549,10 @@ export default function ServiceEdit() {
                 htmlFor="slug"
                 className="mb-2 block text-sm font-medium text-slate-700"
               >
-                Slug <span className="text-xs text-slate-400 font-normal">(optional, auto-generated)</span>
+                Slug{" "}
+                <span className="text-xs text-slate-400 font-normal">
+                  (optional, auto-generated)
+                </span>
               </label>
 
               <input
@@ -473,9 +588,7 @@ export default function ServiceEdit() {
                 </div>
 
                 {errors.price && (
-                  <p className="mt-1 text-xs text-red-500">
-                    {errors.price}
-                  </p>
+                  <p className="mt-1 text-xs text-red-500">{errors.price}</p>
                 )}
               </div>
 
@@ -537,7 +650,9 @@ export default function ServiceEdit() {
                 id="short_description"
                 type="text"
                 value={form.short_description}
-                onChange={(e) => handleChange("short_description", e.target.value)}
+                onChange={(e) =>
+                  handleChange("short_description", e.target.value)
+                }
                 placeholder="A brief summary for listings and cards..."
                 className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
               />
@@ -565,7 +680,10 @@ export default function ServiceEdit() {
             {/* Image Upload */}
             <div className="md:col-span-2">
               <label className="mb-2 block text-sm font-medium text-slate-700">
-                Service Image <span className="text-xs text-slate-400 font-normal">(JPG, PNG, WebP up to 2MB)</span>
+                Service Image{" "}
+                <span className="text-xs text-slate-400 font-normal">
+                  (JPG, PNG, WebP up to 2MB)
+                </span>
               </label>
 
               <div className="flex flex-col sm:flex-row items-start gap-4">
@@ -595,7 +713,9 @@ export default function ServiceEdit() {
                   <label className="flex h-28 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-white p-4 text-center transition hover:border-blue-400 hover:bg-blue-50/50">
                     <Upload className="h-6 w-6 text-slate-400" />
                     <span className="mt-2 text-xs font-semibold text-blue-600">
-                      {existingImageUrl ? "Click to change image" : "Click to upload"}
+                      {existingImageUrl
+                        ? "Click to change image"
+                        : "Click to upload"}
                     </span>
                     <span className="mt-0.5 text-[11px] text-slate-400">
                       SVG, PNG, JPG, or WEBP (max. 2MB)
@@ -712,7 +832,9 @@ export default function ServiceEdit() {
                     <input
                       type="checkbox"
                       checked={form.is_verified}
-                      onChange={(e) => handleChange("is_verified", e.target.checked)}
+                      onChange={(e) =>
+                        handleChange("is_verified", e.target.checked)
+                      }
                       className="h-4 w-4 rounded text-blue-600 focus:ring-blue-500"
                     />
                     Verified Service

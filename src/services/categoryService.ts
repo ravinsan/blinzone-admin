@@ -136,6 +136,16 @@ export const categoryService = {
   },
 
   /**
+   * Fetch sub-categories for a specific parent category
+   */
+  async getSubCategories(parentId: number | string): Promise<CategoryItem[]> {
+    if (!parentId) return [];
+    const res = await api.get<ApiResponse<any[]>>(`/categories/sub-categories/${parentId}`);
+    const list = res?.data || [];
+    return Array.isArray(list) ? list.map(formatCategory) : [];
+  },
+
+  /**
    * Fetch single category by ID with prefixed image
    */
   async getById(id: number | string): Promise<CategoryItem | null> {
@@ -174,6 +184,39 @@ export const categoryService = {
    */
   async toggleStatus(id: number | string): Promise<any> {
     return api.get(`/categories/${id}/status`);
+  },
+  /**
+   * Options for AsyncSelect
+   */
+  async getOptions(search = "", page = 1) {
+    const res = await this.getAll({ search: search.trim() || undefined, page });
+    const options = (res.data || []).map((c) => ({
+      value: String(c.id),
+      label: c.name,
+      subLabel: c.parent && c.parent !== "Main Category" ? `Parent: ${c.parent}` : undefined,
+      data: c,
+    }));
+    const hasMore = (res.current_page || 1) < (res.last_page || 1);
+    return { options, hasMore };
+  },
+
+  /**
+   * SubCategory options for AsyncSelect given a parent category ID
+   */
+  async getSubCategoryOptions(parentId: number | string, search = "", _page = 1) {
+    if (!parentId) {
+      return { options: [], hasMore: false };
+    }
+    const list = await this.getSubCategories(parentId);
+    const q = search.trim().toLowerCase();
+    const filtered = q ? list.filter((item) => item.name.toLowerCase().includes(q)) : list;
+    const options = filtered.map((item) => ({
+      value: String(item.id),
+      label: item.name,
+      subLabel: item.slug ? `Slug: ${item.slug}` : undefined,
+      data: item,
+    }));
+    return { options, hasMore: false };
   },
 };
 

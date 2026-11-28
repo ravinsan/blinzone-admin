@@ -69,6 +69,11 @@ const menuItems: MenuItem[] = [
         icon: Tag,
       },
       {
+        label: "Sub Category",
+        path: "/sub-categories",
+        icon: Tag,
+      },
+      {
         label: "Country",
         path: "/countries",
         icon: Globe,

@@ -10,6 +10,11 @@ import CategoryIndex from "./pages/Categories/Index";
 import CategoryCreate from "./pages/Categories/Create";
 import CategoryEdit from "./pages/Categories/Edit";
 
+// Sub Categories
+import SubCategoryIndex from "./pages/SubCategories/Index";
+import SubCategoryCreate from "./pages/SubCategories/Create";
+import SubCategoryEdit from "./pages/SubCategories/Edit";
+
 // Countries
 import CountryIndex from "./pages/Countries/Index";
 import CountryCreate from "./pages/Countries/Create";
@@ -131,6 +136,44 @@ export default function App() {
         element={
           <AdminLayout>
             <CategoryEdit />
+          </AdminLayout>
+        }
+      />
+
+      {/* ================= SUB CATEGORIES ================= */}
+
+      {/* SubCategory Index */}
+      <Route
+        path="/sub-categories"
+        element={
+          <AdminLayout>
+            <SubCategoryIndex />
+          </AdminLayout>
+        }
+      />
+
+      {/* SubCategory Index Alias */}
+      <Route
+        path="/subcategories"
+        element={<Navigate to="/sub-categories" replace />}
+      />
+
+      {/* Add SubCategory */}
+      <Route
+        path="/sub-categories/create"
+        element={
+          <AdminLayout>
+            <SubCategoryCreate />
+          </AdminLayout>
+        }
+      />
+
+      {/* Edit SubCategory */}
+      <Route
+        path="/sub-categories/:id/edit"
+        element={
+          <AdminLayout>
+            <SubCategoryEdit />
           </AdminLayout>
         }
       />
