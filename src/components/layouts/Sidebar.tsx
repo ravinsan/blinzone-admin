@@ -18,6 +18,7 @@ import {
   MapPin,
   Building2,
   Truck,
+  Briefcase,
   Shield,
   Menu as MenuIcon,
   KeyRound,
@@ -84,6 +85,11 @@ const menuItems: MenuItem[] = [
         label: "Delivery Zone",
         path: "/delivery-zones",
         icon: Truck,
+      },
+      {
+        label: "Service",
+        path: "/services",
+        icon: Briefcase,
       },
       {
         label: "Price",

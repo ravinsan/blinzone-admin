@@ -30,6 +30,11 @@ import DeliveryZoneIndex from "./pages/DeliveryZones/Index";
 import DeliveryZoneCreate from "./pages/DeliveryZones/Create";
 import DeliveryZoneEdit from "./pages/DeliveryZones/Edit";
 
+// Services
+import ServiceIndex from "./pages/Services/Index";
+import ServiceCreate from "./pages/Services/Create";
+import ServiceEdit from "./pages/Services/Edit";
+
 function PlaceholderPage({ title }: { title: string }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
@@ -223,6 +228,38 @@ export default function App() {
         element={
           <AdminLayout>
             <DeliveryZoneEdit />
+          </AdminLayout>
+        }
+      />
+
+      {/* ================= SERVICES ================= */}
+
+      {/* Service Index */}
+      <Route
+        path="/services"
+        element={
+          <AdminLayout>
+            <ServiceIndex />
+          </AdminLayout>
+        }
+      />
+
+      {/* Add Service */}
+      <Route
+        path="/services/create"
+        element={
+          <AdminLayout>
+            <ServiceCreate />
+          </AdminLayout>
+        }
+      />
+
+      {/* Edit Service */}
+      <Route
+        path="/services/:id/edit"
+        element={
+          <AdminLayout>
+            <ServiceEdit />
           </AdminLayout>
         }
       />

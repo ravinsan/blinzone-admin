@@ -1,0 +1,671 @@
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  ArrowLeft,
+  Briefcase,
+  Image as ImageIcon,
+  IndianRupee,
+  Save,
+  Tag,
+  Upload,
+  Users,
+  X,
+} from "lucide-react";
+import Swal from "sweetalert2";
+
+import { serviceService } from "../../services/serviceService";
+import { categoryService, type CategoryItem } from "../../services/categoryService";
+import { vendorService, type VendorItem } from "../../services/vendorService";
+import { unitService, type UnitItem } from "../../services/unitService";
+import AsyncSelect from "../../components/ui/async-select";
+
+export default function ServiceCreate() {
+  const navigate = useNavigate();
+
+  const [form, setForm] = useState({
+    vendor_id: "",
+    category_id: "",
+    subcategory_id: "",
+    unit_id: "",
+    name: "",
+    slug: "",
+    price: "",
+    max_price: "",
+    short_description: "",
+    description: "",
+    experience: "",
+    service_area: "",
+    pincode: "",
+    status: "Active",
+    is_verified: false,
+  });
+
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+
+  const [categories, setCategories] = useState<CategoryItem[]>([]);
+  const [units, setUnits] = useState<UnitItem[]>([]);
+  const [selectedVendor, setSelectedVendor] = useState<VendorItem | null>(null);
+
+  const [submitting, setSubmitting] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Load categories and units on mount
+  useEffect(() => {
+    categoryService
+      .getAllList()
+      .then((data) => setCategories(data))
+      .catch((err) => console.error("Failed to load categories:", err));
+
+    unitService
+      .getAll()
+      .then((data) => setUnits(data))
+      .catch((err) => console.error("Failed to load units:", err));
+  }, []);
+
+  const loadVendorOptions = useCallback(
+    (query: string, pageNum: number) => vendorService.getOptions(query, pageNum),
+    []
+  );
+
+  const handleChange = (field: string, value: any) => {
+    setForm((current) => ({
+      ...current,
+      [field]: value,
+    }));
+
+    setErrors((current) => ({
+      ...current,
+      [field]: "",
+    }));
+  };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 2 * 1024 * 1024) {
+        Swal.fire({
+          title: "File Too Large",
+          text: "Image size must not exceed 2MB.",
+          icon: "warning",
+          confirmButtonColor: "#2563eb",
+        });
+        return;
+      }
+      setImageFile(file);
+      setImagePreview(URL.createObjectURL(file));
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setImageFile(null);
+    if (imagePreview) {
+      URL.revokeObjectURL(imagePreview);
+      setImagePreview(null);
+    }
+  };
+
+  const validate = () => {
+    const newErrors: Record<string, string> = {};
+
+    if (!form.vendor_id) {
+      newErrors.vendor_id = "Please select a vendor.";
+    }
+
+    if (!form.category_id) {
+      newErrors.category_id = "Please select a category.";
+    }
+
+    if (!form.name.trim()) {
+      newErrors.name = "Service name is required.";
+    }
+
+    if (form.price && isNaN(Number(form.price))) {
+      newErrors.price = "Price must be a valid number.";
+    }
+
+    if (form.max_price && isNaN(Number(form.max_price))) {
+      newErrors.max_price = "Max price must be a valid number.";
+    }
+
+    return newErrors;
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const validationErrors = validate();
+
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return;
+    }
+
+    setSubmitting(true);
+
+    try {
+      const payload = new FormData();
+      payload.append("vendor_id", String(form.vendor_id));
+      payload.append("category_id", String(form.category_id));
+      if (form.subcategory_id) payload.append("subcategory_id", String(form.subcategory_id));
+      if (form.unit_id) payload.append("unit_id", String(form.unit_id));
+      payload.append("name", form.name.trim());
+      if (form.slug.trim()) payload.append("slug", form.slug.trim());
+      if (form.price) payload.append("price", String(form.price));
+      if (form.max_price) payload.append("max_price", String(form.max_price));
+      if (form.short_description.trim()) payload.append("short_description", form.short_description.trim());
+      if (form.description.trim()) payload.append("description", form.description.trim());
+      if (form.experience.trim()) payload.append("experience", form.experience.trim());
+      if (form.service_area.trim()) payload.append("service_area", form.service_area.trim());
+      if (form.pincode.trim()) payload.append("pincode", form.pincode.trim());
+      payload.append("status", form.status === "Active" ? "1" : "0");
+      payload.append("is_verified", form.is_verified ? "1" : "0");
+
+      if (imageFile) {
+        payload.append("image", imageFile);
+      }
+
+      await serviceService.create(payload);
+
+      Swal.fire({
+        title: "Success!",
+        text: "Service has been created successfully.",
+        icon: "success",
+        confirmButtonText: "OK",
+        confirmButtonColor: "#2563eb",
+      }).then(() => {
+        navigate("/services");
+      });
+    } catch (error: any) {
+      console.error(error);
+
+      if (error?.errors) {
+        const fieldErrors: Record<string, string> = {};
+        Object.keys(error.errors).forEach((key) => {
+          fieldErrors[key] = error.errors[key][0];
+        });
+        setErrors(fieldErrors);
+      }
+
+      Swal.fire({
+        title: "Error",
+        text: error?.message || "Failed to create service. Please try again.",
+        icon: "error",
+        confirmButtonColor: "#2563eb",
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Top Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div className="mb-1 flex items-center gap-2 text-sm text-slate-500">
+            <Link
+              to="/services"
+              className="transition hover:text-slate-800"
+            >
+              Services
+            </Link>
+            <span>/</span>
+            <span className="font-medium text-slate-700">Add Service</span>
+          </div>
+
+          <h1 className="text-2xl font-bold text-slate-800">
+            Create New Service
+          </h1>
+
+          <p className="mt-1 text-sm text-slate-500">
+            Add a new service offered by a vendor.
+          </p>
+        </div>
+
+        <div>
+          <Link
+            to="/services"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 cursor-pointer"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to Services
+          </Link>
+        </div>
+      </div>
+
+      {/* Form */}
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="rounded-2xl border border-slate-200 bg-white shadow-sm"
+      >
+        <div className="border-b border-slate-100 px-6 py-5">
+          <h2 className="font-semibold text-slate-800">
+            Service Information
+          </h2>
+
+          <p className="mt-1 text-sm text-slate-500">
+            Enter vendor, category, pricing, and detail descriptions.
+          </p>
+        </div>
+
+        <div className="grid gap-6 p-6 md:grid-cols-2">
+          {/* Vendor Selection */}
+          <div>
+            <label
+              htmlFor="vendor_id"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
+              Vendor <span className="text-red-500">*</span>
+            </label>
+
+            <AsyncSelect
+              value={form.vendor_id}
+              onChange={(val, opt) => {
+                handleChange("vendor_id", val);
+                if (opt?.data) setSelectedVendor(opt.data);
+              }}
+              loadOptions={loadVendorOptions}
+              placeholder="Search or select vendor..."
+              searchPlaceholder="Type vendor name..."
+              prefixIcon={<Users className="h-4 w-4" />}
+              initialSelectedOption={
+                selectedVendor
+                  ? {
+                      value: String(selectedVendor.id),
+                      label: selectedVendor.business_name || selectedVendor.owner_name || `Vendor #${selectedVendor.id}`,
+                      subLabel: selectedVendor.owner_name ? `Owner: ${selectedVendor.owner_name}` : undefined,
+                      data: selectedVendor,
+                    }
+                  : null
+              }
+            />
+
+            {errors.vendor_id && (
+              <p className="mt-1 text-xs text-red-500">
+                {errors.vendor_id}
+              </p>
+            )}
+          </div>
+
+          {/* Category Selection */}
+          <div>
+            <label
+              htmlFor="category_id"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
+              Category <span className="text-red-500">*</span>
+            </label>
+
+            <div className="relative">
+              <select
+                id="category_id"
+                value={form.category_id}
+                onChange={(e) => handleChange("category_id", e.target.value)}
+                className={`h-11 w-full appearance-none rounded-xl border bg-white px-3 pr-8 text-sm font-medium text-slate-700 outline-none transition hover:border-slate-300 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 cursor-pointer ${
+                  errors.category_id ? "border-red-400 ring-2 ring-red-100" : "border-slate-200"
+                }`}
+              >
+                <option value="">Select a category...</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={String(c.id)}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+              <Tag className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            </div>
+
+            {errors.category_id && (
+              <p className="mt-1 text-xs text-red-500">
+                {errors.category_id}
+              </p>
+            )}
+          </div>
+
+          {/* Service Name */}
+          <div>
+            <label
+              htmlFor="name"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
+              Service Name <span className="text-red-500">*</span>
+            </label>
+
+            <div className="relative">
+              <Briefcase className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                id="name"
+                type="text"
+                value={form.name}
+                onChange={(e) => handleChange("name", e.target.value)}
+                placeholder="e.g. Full Home Cleaning, AC Repair"
+                className={`h-11 w-full rounded-xl border bg-white pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 ${
+                  errors.name
+                    ? "border-red-400 ring-2 ring-red-100"
+                    : "border-slate-200"
+                }`}
+              />
+            </div>
+
+            {errors.name && (
+              <p className="mt-1 text-xs text-red-500">
+                {errors.name}
+              </p>
+            )}
+          </div>
+
+          {/* Slug */}
+          <div>
+            <label
+              htmlFor="slug"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
+              Slug <span className="text-xs text-slate-400 font-normal">(optional, auto-generated)</span>
+            </label>
+
+            <input
+              id="slug"
+              type="text"
+              value={form.slug}
+              onChange={(e) => handleChange("slug", e.target.value)}
+              placeholder="e.g. ac-repair-service"
+              className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+
+          {/* Pricing & Unit */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:col-span-2">
+            <div>
+              <label
+                htmlFor="price"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
+                Price (₹)
+              </label>
+
+              <div className="relative">
+                <IndianRupee className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  id="price"
+                  type="text"
+                  value={form.price}
+                  onChange={(e) => handleChange("price", e.target.value)}
+                  placeholder="e.g. 299"
+                  className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                />
+              </div>
+
+              {errors.price && (
+                <p className="mt-1 text-xs text-red-500">
+                  {errors.price}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label
+                htmlFor="max_price"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
+                Max Price (₹)
+              </label>
+
+              <div className="relative">
+                <IndianRupee className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  id="max_price"
+                  type="text"
+                  value={form.max_price}
+                  onChange={(e) => handleChange("max_price", e.target.value)}
+                  placeholder="e.g. 499"
+                  className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="unit_id"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
+                Unit
+              </label>
+
+              <select
+                id="unit_id"
+                value={form.unit_id}
+                onChange={(e) => handleChange("unit_id", e.target.value)}
+                className="h-11 w-full appearance-none rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition hover:border-slate-300 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 cursor-pointer"
+              >
+                <option value="">None / Fixed</option>
+                {units.map((u) => (
+                  <option key={u.id} value={String(u.id)}>
+                    {u.name} {u.short_name ? `(${u.short_name})` : ""}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Short Description */}
+          <div className="md:col-span-2">
+            <label
+              htmlFor="short_description"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
+              Short Description
+            </label>
+
+            <input
+              id="short_description"
+              type="text"
+              value={form.short_description}
+              onChange={(e) => handleChange("short_description", e.target.value)}
+              placeholder="A brief summary for listings and cards..."
+              className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+
+          {/* Full Description */}
+          <div className="md:col-span-2">
+            <label
+              htmlFor="description"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
+              Full Description
+            </label>
+
+            <textarea
+              id="description"
+              rows={4}
+              value={form.description}
+              onChange={(e) => handleChange("description", e.target.value)}
+              placeholder="Detailed description of what is included, terms, and requirements..."
+              className="w-full rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+
+          {/* Image Upload */}
+          <div className="md:col-span-2">
+            <label className="mb-2 block text-sm font-medium text-slate-700">
+              Service Image <span className="text-xs text-slate-400 font-normal">(JPG, PNG, WebP up to 2MB)</span>
+            </label>
+
+            <div className="flex flex-col sm:flex-row items-start gap-4">
+              {imagePreview ? (
+                <div className="relative h-28 w-28 rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex-shrink-0 group">
+                  <img
+                    src={imagePreview}
+                    alt="Preview"
+                    className="h-full w-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleRemoveImage}
+                    className="absolute right-1.5 top-1.5 rounded-full bg-red-600 p-1 text-white shadow-md hover:bg-red-700 cursor-pointer"
+                    title="Remove image"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex h-28 w-28 items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 text-slate-400 flex-shrink-0">
+                  <ImageIcon className="h-8 w-8" />
+                </div>
+              )}
+
+              <div className="flex-1 w-full">
+                <label className="flex h-28 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-white p-4 text-center transition hover:border-blue-400 hover:bg-blue-50/50">
+                  <Upload className="h-6 w-6 text-slate-400" />
+                  <span className="mt-2 text-xs font-semibold text-blue-600">
+                    Click to upload
+                  </span>
+                  <span className="mt-0.5 text-[11px] text-slate-400">
+                    SVG, PNG, JPG, or WEBP (max. 2MB)
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageChange}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          {/* Area & Details */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:col-span-2">
+            <div>
+              <label
+                htmlFor="experience"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
+                Experience (e.g. 5 Years)
+              </label>
+
+              <input
+                id="experience"
+                type="text"
+                value={form.experience}
+                onChange={(e) => handleChange("experience", e.target.value)}
+                placeholder="e.g. 3+ Years"
+                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="service_area"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
+                Service Area
+              </label>
+
+              <input
+                id="service_area"
+                type="text"
+                value={form.service_area}
+                onChange={(e) => handleChange("service_area", e.target.value)}
+                placeholder="e.g. South Delhi, Western Suburbs"
+                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="pincode"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
+                Service Pincode
+              </label>
+
+              <input
+                id="pincode"
+                type="text"
+                value={form.pincode}
+                onChange={(e) => handleChange("pincode", e.target.value)}
+                placeholder="e.g. 380001, 110001"
+                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
+          </div>
+
+          {/* Status & Verified */}
+          <div className="flex flex-wrap items-center gap-8 md:col-span-2 pt-2">
+            <div>
+              <label className="mb-2 block text-sm font-medium text-slate-700">
+                Status
+              </label>
+
+              <div className="flex h-11 items-center gap-6">
+                <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="status"
+                    value="Active"
+                    checked={form.status === "Active"}
+                    onChange={() => handleChange("status", "Active")}
+                    className="h-4 w-4 text-blue-600 focus:ring-blue-500"
+                  />
+                  Active
+                </label>
+
+                <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="status"
+                    value="Inactive"
+                    checked={form.status === "Inactive"}
+                    onChange={() => handleChange("status", "Inactive")}
+                    className="h-4 w-4 text-blue-600 focus:ring-blue-500"
+                  />
+                  Inactive
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm font-medium text-slate-700">
+                Verification
+              </label>
+
+              <div className="flex h-11 items-center">
+                <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={form.is_verified}
+                    onChange={(e) => handleChange("is_verified", e.target.checked)}
+                    className="h-4 w-4 rounded text-blue-600 focus:ring-blue-500"
+                  />
+                  Verified Service
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Actions */}
+        <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-6 py-4">
+          <Link
+            to="/services"
+            className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 cursor-pointer"
+          >
+            Cancel
+          </Link>
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-blue-700 hover:to-emerald-600 disabled:opacity-60 cursor-pointer"
+          >
+            <Save className="h-4 w-4" />
+            {submitting ? "Saving..." : "Save Service"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
