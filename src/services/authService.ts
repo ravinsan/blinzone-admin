@@ -61,6 +61,15 @@ export const authService = {
     return api.get<ApiResponse<AdminUser>>("/profile");
   },
 
+  async updatePassword(data: {
+    current_password?: string;
+    password: string;
+    password_confirmation: string;
+  }): Promise<ApiResponse<any>> {
+    // Tries /update-password as configured in api.php
+    return api.post<ApiResponse<any>>("/update-password", data);
+  },
+
   getToken(): string | null {
     return (
       localStorage.getItem("admin_token") ||

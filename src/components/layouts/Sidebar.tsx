@@ -185,7 +185,18 @@ const menuItems: MenuItem[] = [
   {
     label: "Setting",
     icon: Settings,
-    path: "/settings",
+    children: [
+      {
+        label: "My Profile",
+        path: "/settings/profile",
+        icon: UserRound,
+      },
+      {
+        label: "Change Password",
+        path: "/change-password",
+        icon: KeyRound,
+      },
+    ],
   },
 ];
 

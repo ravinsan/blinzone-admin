@@ -68,8 +68,9 @@ import SliderEdit from "./pages/Sliders/Edit";
 // Units
 import UnitIndex from "./pages/Units/Index";
 
-// Profile
+// Profile & Password
 import Profile from "./pages/Profile/Index";
+import ChangePassword from "./pages/Profile/ChangePassword";
 
 function PlaceholderPage({ title }: { title: string }) {
   return (
@@ -559,6 +560,26 @@ export default function App() {
         element={
           <AdminLayout>
             <Profile />
+          </AdminLayout>
+        }
+      />
+
+      {/* ================= CHANGE PASSWORD ================= */}
+
+      <Route
+        path="/change-password"
+        element={
+          <AdminLayout>
+            <ChangePassword />
+          </AdminLayout>
+        }
+      />
+
+      <Route
+        path="/settings/password"
+        element={
+          <AdminLayout>
+            <ChangePassword />
           </AdminLayout>
         }
       />

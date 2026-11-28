@@ -4,6 +4,7 @@ import { authService } from "../../services/authService";
 import {
   Bell,
   ChevronDown,
+  KeyRound,
   LogOut,
   Menu,
   Search,
@@ -116,6 +117,18 @@ export default function Topbar({
                 >
                   <UserRound className="h-4 w-4" />
                   My Profile
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileOpen(false);
+                    navigate("/change-password");
+                  }}
+                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition hover:bg-blue-50 hover:text-blue-600"
+                >
+                  <KeyRound className="h-4 w-4" />
+                  Change Password
                 </button>
 
                 <button
