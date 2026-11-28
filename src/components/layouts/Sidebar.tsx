@@ -104,8 +104,8 @@ const menuItems: MenuItem[] = [
         icon: Ruler,
       },
       {
-        label: "Banner",
-        path: "/banners",
+        label: "Sliders",
+        path: "/sliders",
         icon: Image,
       },
     ],

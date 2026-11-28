@@ -55,6 +55,11 @@ import VendorBankIndex from "./pages/Vendors/BankDetails/Index";
 import VendorBankCreate from "./pages/Vendors/BankDetails/Create";
 import VendorBankEdit from "./pages/Vendors/BankDetails/Edit";
 
+// Sliders
+import SliderIndex from "./pages/Sliders/Index";
+import SliderCreate from "./pages/Sliders/Create";
+import SliderEdit from "./pages/Sliders/Edit";
+
 function PlaceholderPage({ title }: { title: string }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
@@ -378,6 +383,44 @@ export default function App() {
             <VendorBankEdit />
           </AdminLayout>
         }
+      />
+
+      {/* ================= SLIDERS ================= */}
+
+      {/* Slider Index */}
+      <Route
+        path="/sliders"
+        element={
+          <AdminLayout>
+            <SliderIndex />
+          </AdminLayout>
+        }
+      />
+
+      {/* Add Slider */}
+      <Route
+        path="/sliders/create"
+        element={
+          <AdminLayout>
+            <SliderCreate />
+          </AdminLayout>
+        }
+      />
+
+      {/* Edit Slider */}
+      <Route
+        path="/sliders/:id/edit"
+        element={
+          <AdminLayout>
+            <SliderEdit />
+          </AdminLayout>
+        }
+      />
+
+      {/* Backward-compat for /banners */}
+      <Route
+        path="/banners"
+        element={<Navigate to="/sliders" replace />}
       />
 
       {/* ================= ENQUIRIES ================= */}
