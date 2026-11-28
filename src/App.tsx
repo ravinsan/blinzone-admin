@@ -35,6 +35,11 @@ import ServiceIndex from "./pages/Services/Index";
 import ServiceCreate from "./pages/Services/Create";
 import ServiceEdit from "./pages/Services/Edit";
 
+// Enquiries
+import EnquiryIndex from "./pages/Enquiries/Index";
+import EnquiryCreate from "./pages/Enquiries/Create";
+import EnquiryEdit from "./pages/Enquiries/Edit";
+
 function PlaceholderPage({ title }: { title: string }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
@@ -306,11 +311,32 @@ export default function App() {
 
       {/* ================= ENQUIRIES ================= */}
 
+      {/* Enquiry Index */}
       <Route
         path="/enquiries"
         element={
           <AdminLayout>
-            <PlaceholderPage title="All Enquiries" />
+            <EnquiryIndex />
+          </AdminLayout>
+        }
+      />
+
+      {/* Add Enquiry */}
+      <Route
+        path="/enquiries/create"
+        element={
+          <AdminLayout>
+            <EnquiryCreate />
+          </AdminLayout>
+        }
+      />
+
+      {/* Edit Enquiry */}
+      <Route
+        path="/enquiries/:id/edit"
+        element={
+          <AdminLayout>
+            <EnquiryEdit />
           </AdminLayout>
         }
       />
