@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
-import { categoryService } from "../../services/categoryService";
+import { categoryService, type CategoryItem } from "../../services/categoryService";
 import Pagination from "../../components/ui/pagination";
 
 import {
@@ -16,17 +16,6 @@ import {
   X,
 } from "lucide-react";
 
-type Category = {
-  id: number;
-  name: string;
-  slug: string;
-  parent: string;
-  image?: string | null;
-  description: string;
-  status: "Active" | "Inactive";
-  createdAt: string;
-};
-
 type SortKey =
   | "id"
   | "name"
@@ -38,8 +27,6 @@ type SortKey =
 
 type SortDirection = "asc" | "desc";
 
-const ITEMS_PER_PAGE = 5;
-
 export default function CategoryIndex() {
   const navigate = useNavigate();
 
@@ -47,179 +34,102 @@ export default function CategoryIndex() {
   // STATES
   // =========================================================
 
-  const [categories, setCategories] = useState<Category[]>([]);
-
-  useEffect(() => {
-    categoryService.getAll().then((data) => {
-      setCategories(data || []);
-    });
-  }, []);
+  const [categories, setCategories] = useState<CategoryItem[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const [search, setSearch] = useState("");
-
   const [status, setStatus] = useState("All");
-
   const [parent, setParent] = useState("All");
+  const [showFilters, setShowFilters] = useState(false);
 
-  const [showFilters, setShowFilters] =
-    useState(false);
+  // Pagination states from backend
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
+  const [from, setFrom] = useState<number | null>(null);
+  const [to, setTo] = useState<number | null>(null);
 
-  const [currentPage, setCurrentPage] =
-    useState(1);
+  const [sortKey, setSortKey] = useState<SortKey>("id");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
+  const [parentOptions, setParentOptions] = useState<string[]>([]);
 
-  const [sortKey, setSortKey] =
-    useState<SortKey>("id");
+  // Load parent categories for filter dropdown once
+  useEffect(() => {
+    categoryService.getAllList().then((allCats: CategoryItem[]) => {
+      const names: string[] = allCats
+        .map((c: CategoryItem) => c.parent)
+        .filter((p: string) => Boolean(p && p !== "Main Category"));
+      const list: string[] = ["Main Category", ...Array.from(new Set(names))];
+      setParentOptions(list);
+    }).catch(console.error);
+  }, []);
 
-  const [sortDirection, setSortDirection] =
-    useState<SortDirection>("asc");
+  // Fetch categories from API with pagination
+  const loadCategories = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await categoryService.getAll({
+        page: currentPage,
+        search: search.trim() || undefined,
+        status: status !== "All" ? status : undefined,
+      });
 
-  // =========================================================
-  // PARENT CATEGORY OPTIONS
-  // =========================================================
+      setCategories(res.data || []);
+      setCurrentPage(res.current_page || 1);
+      setTotalPages(res.last_page || 1);
+      setTotalItems(res.total || 0);
+      setFrom(res.from ?? null);
+      setTo(res.to ?? null);
+    } catch (error) {
+      console.error("Failed to load categories:", error);
+    } finally {
+      setLoading(false);
+    }
+  }, [currentPage, search, status]);
 
-  const parentOptions = useMemo(() => {
-    const parents = categories.map(
-      (category) => category.parent
-    );
-
-    return Array.from(new Set(parents));
-  }, [categories]);
-
-  // =========================================================
-  // FILTER
-  // =========================================================
-
-  const filteredCategories = useMemo(() => {
-    const searchValue =
-      search.trim().toLowerCase();
-
-    return categories.filter((category) => {
-      const matchesSearch =
-        searchValue === "" ||
-        category.name
-          .toLowerCase()
-          .includes(searchValue) ||
-        category.slug
-          .toLowerCase()
-          .includes(searchValue) ||
-        category.description
-          .toLowerCase()
-          .includes(searchValue);
-
-      const matchesStatus =
-        status === "All" ||
-        category.status === status;
-
-      const matchesParent =
-        parent === "All" ||
-        category.parent === parent;
-
-      return (
-        matchesSearch &&
-        matchesStatus &&
-        matchesParent
-      );
-    });
-  }, [
-    categories,
-    search,
-    status,
-    parent,
-  ]);
+  useEffect(() => {
+    loadCategories();
+  }, [loadCategories]);
 
   // =========================================================
-  // SORT
+  // SORT (CURRENT PAGE)
   // =========================================================
 
-  const sortedCategories = useMemo(() => {
-    const data = [...filteredCategories];
+  const displayedCategories = useMemo(() => {
+    let data = [...categories];
+
+    if (parent !== "All") {
+      data = data.filter((c) => c.parent === parent);
+    }
 
     data.sort((a, b) => {
-      let valueA: string | number =
-        a[sortKey];
-
-      let valueB: string | number =
-        b[sortKey];
+      let valueA: string | number = a[sortKey] ?? "";
+      let valueB: string | number = b[sortKey] ?? "";
 
       if (typeof valueA === "string") {
         valueA = valueA.toLowerCase();
       }
-
       if (typeof valueB === "string") {
         valueB = valueB.toLowerCase();
       }
 
       if (valueA < valueB) {
-        return sortDirection === "asc"
-          ? -1
-          : 1;
+        return sortDirection === "asc" ? -1 : 1;
       }
-
       if (valueA > valueB) {
-        return sortDirection === "asc"
-          ? 1
-          : -1;
+        return sortDirection === "asc" ? 1 : -1;
       }
-
       return 0;
     });
 
     return data;
-  }, [
-    filteredCategories,
-    sortKey,
-    sortDirection,
-  ]);
-
-  // =========================================================
-  // PAGINATION
-  // =========================================================
-
-  const totalPages = Math.ceil(
-    sortedCategories.length /
-      ITEMS_PER_PAGE
-  );
-
-  const safeCurrentPage =
-    totalPages === 0
-      ? 1
-      : Math.min(
-          currentPage,
-          totalPages
-        );
-
-  const startIndex =
-    (safeCurrentPage - 1) *
-    ITEMS_PER_PAGE;
-
-  const endIndex =
-    startIndex + ITEMS_PER_PAGE;
-
-  const paginatedCategories =
-    sortedCategories.slice(
-      startIndex,
-      endIndex
-    );
-
-  const startRecord =
-    sortedCategories.length === 0
-      ? 0
-      : startIndex + 1;
-
-  const endRecord = Math.min(
-    endIndex,
-    sortedCategories.length
-  );
-
-
+  }, [categories, parent, sortKey, sortDirection]);
 
   // =========================================================
   // SEARCH
   // =========================================================
 
-  const handleSearch = (
-    value: string
-  ) => {
+  const handleSearch = (value: string) => {
     setSearch(value);
     setCurrentPage(1);
   };
@@ -228,9 +138,7 @@ export default function CategoryIndex() {
   // STATUS FILTER
   // =========================================================
 
-  const handleStatusFilter = (
-    value: string
-  ) => {
+  const handleStatusFilter = (value: string) => {
     setStatus(value);
     setCurrentPage(1);
   };
@@ -239,9 +147,7 @@ export default function CategoryIndex() {
   // PARENT FILTER
   // =========================================================
 
-  const handleParentFilter = (
-    value: string
-  ) => {
+  const handleParentFilter = (value: string) => {
     setParent(value);
     setCurrentPage(1);
   };
@@ -307,9 +213,7 @@ export default function CategoryIndex() {
   // CHANGE STATUS
   // =========================================================
 
-  const handleStatusChange = async (
-    category: Category
-  ) => {
+  const handleStatusChange = async (category: CategoryItem) => {
     const newStatus =
       category.status === "Active"
         ? "Inactive"
@@ -333,37 +237,24 @@ export default function CategoryIndex() {
 
     try {
       await categoryService.toggleStatus(category.id);
+      await loadCategories();
+      Swal.fire({
+        title: "Status Updated!",
+        text: `${category.name} is now ${newStatus}.`,
+        icon: "success",
+        confirmButtonText: "OK",
+        confirmButtonColor: "#2563eb",
+      });
     } catch (error) {
       console.error(error);
     }
-
-    setCategories((current) =>
-      current.map((item) =>
-        item.id === category.id
-          ? {
-              ...item,
-              status: newStatus,
-            }
-          : item
-      )
-    );
-
-    Swal.fire({
-      title: "Status Updated!",
-      text: `${category.name} is now ${newStatus}.`,
-      icon: "success",
-      confirmButtonText: "OK",
-      confirmButtonColor: "#2563eb",
-    });
   };
 
   // =========================================================
   // DELETE
   // =========================================================
 
-  const handleDelete = async (
-    category: Category
-  ) => {
+  const handleDelete = async (category: CategoryItem) => {
     const result = await Swal.fire({
       title: "Delete Category?",
       text: `Are you sure you want to delete "${category.name}"?`,
@@ -382,24 +273,17 @@ export default function CategoryIndex() {
 
     try {
       await categoryService.delete(category.id);
+      await loadCategories();
+      Swal.fire({
+        title: "Deleted!",
+        text: "Category has been deleted successfully.",
+        icon: "success",
+        confirmButtonText: "OK",
+        confirmButtonColor: "#2563eb",
+      });
     } catch (error) {
       console.error(error);
     }
-
-    setCategories((current) =>
-      current.filter(
-        (item) =>
-          item.id !== category.id
-      )
-    );
-
-    Swal.fire({
-      title: "Deleted!",
-      text: "Category has been deleted successfully.",
-      icon: "success",
-      confirmButtonText: "OK",
-      confirmButtonColor: "#2563eb",
-    });
   };
 
   // =========================================================
@@ -753,31 +637,27 @@ export default function CategoryIndex() {
             </thead>
 
             {/* TABLE BODY */}
-
             <tbody className="divide-y divide-slate-100">
-
-              {paginatedCategories.length >
-              0 ? (
-                paginatedCategories.map(
-                  (
-                    category,
-                    index
-                  ) => (
+              {loading ? (
+                <tr>
+                  <td colSpan={8} className="px-5 py-12 text-center text-sm text-slate-500">
+                    Loading categories...
+                  </td>
+                </tr>
+              ) : displayedCategories.length > 0 ? (
+                displayedCategories.map((category, index) => {
+                  const displayIndex = (from ?? 1) + index;
+                  return (
                     <tr
                       key={category.id}
                       className="group transition hover:bg-blue-50/40"
                     >
-
                       {/* # */}
-
                       <td className="px-5 py-4 text-sm font-medium text-slate-400">
-                        {startIndex +
-                          index +
-                          1}
+                        {displayIndex}
                       </td>
 
                       {/* CATEGORY */}
-
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
                           {category.image && (
@@ -791,19 +671,14 @@ export default function CategoryIndex() {
                             <p className="font-semibold text-slate-800">
                               {category.name}
                             </p>
-
                             <p className="mt-0.5 text-xs text-slate-400">
-                              ID: #
-                              {
-                                category.id
-                              }
+                              ID: #{category.id}
                             </p>
                           </div>
                         </div>
                       </td>
 
                       {/* SLUG */}
-
                       <td className="px-5 py-4">
                         <span className="rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-600">
                           {category.slug}
@@ -811,85 +686,53 @@ export default function CategoryIndex() {
                       </td>
 
                       {/* PARENT */}
-
                       <td className="px-5 py-4 text-sm text-slate-600">
                         {category.parent}
                       </td>
 
                       {/* DESCRIPTION */}
-
                       <td className="max-w-xs px-5 py-4">
                         <p className="truncate text-sm text-slate-500">
-                          {
-                            category.description
-                          }
+                          {category.description}
                         </p>
                       </td>
 
                       {/* STATUS */}
-
                       <td className="px-5 py-4">
-
                         <button
                           type="button"
-                          onClick={() =>
-                            handleStatusChange(
-                              category
-                            )
-                          }
+                          onClick={() => handleStatusChange(category)}
                           title="Click to change status"
-                          className={`
-                            inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition hover:opacity-80 cursor-pointer
-
-                            ${
-                              category.status ===
-                              "Active"
-                                ? "bg-emerald-50 text-emerald-600"
-                                : "bg-red-50 text-red-500"
-                            }
-                          `}
+                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition hover:opacity-80 cursor-pointer ${
+                            category.status === "Active"
+                              ? "bg-emerald-50 text-emerald-600"
+                              : "bg-red-50 text-red-500"
+                          }`}
                         >
                           <span
-                            className={`
-                              h-1.5 w-1.5 rounded-full
-
-                              ${
-                                category.status ===
-                                "Active"
-                                  ? "bg-emerald-500"
-                                  : "bg-red-500"
-                              }
-                            `}
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              category.status === "Active"
+                                ? "bg-emerald-500"
+                                : "bg-red-500"
+                            }`}
                           />
-
-                          {
-                            category.status
-                          }
+                          {category.status}
                         </button>
                       </td>
 
                       {/* CREATED */}
-
                       <td className="px-5 py-4 text-sm text-slate-500">
-                        {
-                          category.createdAt
-                        }
+                        {category.createdAt}
                       </td>
 
                       {/* ACTION */}
-
                       <td className="px-5 py-4">
-
                         <div className="flex justify-end gap-2">
-
                           {/* EDIT */}
-
                           <button
                             type="button"
                             onClick={() =>
-                              navigate(
-                                `/categories/${category.id}/edit`
-                              )
+                              navigate(`/categories/${category.id}/edit`)
                             }
                             title="Edit Category"
                             className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 cursor-pointer"
@@ -898,33 +741,23 @@ export default function CategoryIndex() {
                           </button>
 
                           {/* DELETE */}
-
                           <button
                             type="button"
-                            onClick={() =>
-                              handleDelete(
-                                category
-                              )
-                            }
+                            onClick={() => handleDelete(category)}
                             title="Delete Category"
                             className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 cursor-pointer"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
-
                         </div>
                       </td>
                     </tr>
-                  )
-                )
+                  );
+                })
               ) : (
                 <tr>
-                  <td
-                    colSpan={8}
-                    className="px-5 py-16 text-center"
-                  >
+                  <td colSpan={8} className="px-5 py-16 text-center">
                     <div className="mx-auto max-w-sm">
-
                       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100">
                         <Search className="h-5 w-5 text-slate-400" />
                       </div>
@@ -957,169 +790,110 @@ export default function CategoryIndex() {
         ==================================================== */}
 
         <div className="divide-y divide-slate-100 md:hidden">
-
-          {paginatedCategories.length >
-          0 ? (
-            paginatedCategories.map(
-              (category, index) => (
-                <div
-                  key={category.id}
-                  className="p-4"
-                >
-
+          {loading ? (
+            <div className="p-8 text-center text-sm text-slate-500">
+              Loading categories...
+            </div>
+          ) : displayedCategories.length > 0 ? (
+            displayedCategories.map((category, index) => {
+              const displayIndex = (from ?? 1) + index;
+              return (
+                <div key={category.id} className="p-4">
                   {/* TOP */}
-
                   <div className="flex items-start justify-between gap-3">
-
                     <div>
                       <p className="text-xs text-slate-400">
-                        #
-                        {startIndex +
-                          index +
-                          1}
+                        #{displayIndex}
                       </p>
 
                       <h3 className="mt-1 font-semibold text-slate-800">
-                        {
-                          category.name
-                        }
+                        {category.name}
                       </h3>
 
                       <p className="mt-1 text-xs text-slate-400">
-                        {
-                          category.slug
-                        }
+                        {category.slug}
                       </p>
                     </div>
 
                     {/* MOBILE STATUS */}
-
                     <button
                       type="button"
-                      onClick={() =>
-                        handleStatusChange(
-                          category
-                        )
-                      }
-                      className={`
-                        inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold cursor-pointer
-
-                        ${
-                          category.status ===
-                          "Active"
-                            ? "bg-emerald-50 text-emerald-600"
-                            : "bg-red-50 text-red-500"
-                        }
-                      `}
+                      onClick={() => handleStatusChange(category)}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold cursor-pointer ${
+                        category.status === "Active"
+                          ? "bg-emerald-50 text-emerald-600"
+                          : "bg-red-50 text-red-500"
+                      }`}
                     >
                       <span
-                        className={`
-                          h-1.5 w-1.5 rounded-full
-
-                          ${
-                            category.status ===
-                            "Active"
-                              ? "bg-emerald-500"
-                              : "bg-red-500"
-                          }
-                        `}
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          category.status === "Active"
+                            ? "bg-emerald-500"
+                            : "bg-red-500"
+                        }`}
                       />
-
-                      {
-                        category.status
-                      }
+                      {category.status}
                     </button>
                   </div>
 
                   {/* DETAILS */}
-
                   <div className="mt-4 space-y-3 text-sm">
-
                     <div className="flex justify-between gap-4">
-                      <span className="text-slate-400">
-                        Parent
-                      </span>
-
+                      <span className="text-slate-400">Parent</span>
                       <span className="font-medium text-slate-600">
-                        {
-                          category.parent
-                        }
+                        {category.parent}
                       </span>
                     </div>
 
                     <div className="flex justify-between gap-4">
-                      <span className="text-slate-400">
-                        Created
-                      </span>
-
+                      <span className="text-slate-400">Created</span>
                       <span className="font-medium text-slate-600">
-                        {
-                          category.createdAt
-                        }
+                        {category.createdAt}
                       </span>
                     </div>
 
                     <div>
-                      <span className="text-slate-400">
-                        Description
-                      </span>
-
+                      <span className="text-slate-400">Description</span>
                       <p className="mt-1 text-slate-600">
-                        {
-                          category.description
-                        }
+                        {category.description}
                       </p>
                     </div>
                   </div>
 
                   {/* MOBILE ACTION */}
-
                   <div className="mt-4 flex gap-2 border-t border-slate-100 pt-3">
-
                     <button
                       type="button"
                       onClick={() =>
-                        navigate(
-                          `/categories/${category.id}/edit`
-                        )
+                        navigate(`/categories/${category.id}/edit`)
                       }
                       className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-slate-200 py-2 text-sm font-medium text-slate-600 hover:bg-blue-50 hover:text-blue-600 cursor-pointer"
                     >
                       <Edit className="h-4 w-4" />
-
                       Edit
                     </button>
 
                     <button
                       type="button"
-                      onClick={() =>
-                        handleDelete(
-                          category
-                        )
-                      }
+                      onClick={() => handleDelete(category)}
                       className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-slate-200 py-2 text-sm font-medium text-slate-600 hover:bg-red-50 hover:text-red-600 cursor-pointer"
                     >
                       <Trash2 className="h-4 w-4" />
-
                       Delete
                     </button>
                   </div>
                 </div>
-              )
-            )
+              );
+            })
           ) : (
             <div className="px-5 py-16 text-center">
-
               <Search className="mx-auto h-6 w-6 text-slate-400" />
-
               <h3 className="mt-4 text-sm font-semibold text-slate-700">
                 No categories found
               </h3>
-
               <p className="mt-1 text-sm text-slate-500">
                 Try changing your search or filter.
               </p>
-
               <button
                 type="button"
                 onClick={clearFilters}
@@ -1136,11 +910,11 @@ export default function CategoryIndex() {
         ==================================================== */}
 
         <Pagination
-          currentPage={safeCurrentPage}
+          currentPage={currentPage}
           totalPages={totalPages}
-          totalItems={sortedCategories.length}
-          from={startRecord}
-          to={endRecord}
+          totalItems={totalItems}
+          from={from}
+          to={to}
           itemName="categories"
           onPageChange={(page) => setCurrentPage(page)}
         />

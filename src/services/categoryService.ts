@@ -72,19 +72,23 @@ export const formatCategory = (item: any): CategoryItem => {
   };
 };
 
+export interface CategoryFilterParams {
+  search?: string;
+  status?: string;
+  parent_id?: string | number;
+  page?: number;
+  per_page?: number;
+}
+
 export const categoryService = {
   /**
-   * Fetch categories from server, letting server handle pagination automatically
+   * Fetch paginated categories from server with filters
    */
-  async getAll(params?: {
-    search?: string;
-    status?: string;
-    parent_id?: string | number;
-    page?: number;
-    per_page?: number;
-  }): Promise<CategoryItem[]> {
+  async getAll(params?: CategoryFilterParams): Promise<PaginatedData<CategoryItem>> {
     const query = new URLSearchParams();
-    if (params?.search) query.append("search", params.search);
+    if (params?.search && params.search.trim()) {
+      query.append("search", params.search.trim());
+    }
     if (params?.status && params.status !== "All") {
       query.append("status", params.status === "Active" ? "1" : "0");
     }
@@ -100,6 +104,33 @@ export const categoryService = {
 
     const endpoint = query.toString() ? `/categories?${query.toString()}` : "/categories";
     const res = await api.get<ApiResponse<PaginatedData<any>>>(endpoint);
+    const paginated = res?.data || {
+      current_page: 1,
+      data: [],
+      from: 0,
+      last_page: 1,
+      per_page: 10,
+      to: 0,
+      total: 0,
+      first_page_url: "",
+      last_page_url: "",
+      links: [],
+      next_page_url: null,
+      path: "",
+      prev_page_url: null,
+    };
+
+    return {
+      ...paginated,
+      data: (paginated.data || []).map(formatCategory),
+    };
+  },
+
+  /**
+   * Fetch categories list for dropdowns
+   */
+  async getAllList(): Promise<CategoryItem[]> {
+    const res = await api.get<ApiResponse<PaginatedData<any>>>("/categories?per_page=100");
     const list = res?.data?.data || [];
     return list.map(formatCategory);
   },
