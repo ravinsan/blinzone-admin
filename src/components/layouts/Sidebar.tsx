@@ -14,6 +14,7 @@ import {
   DollarSign,
   Ruler,
   Image,
+  Globe,
   Shield,
   Menu as MenuIcon,
   KeyRound,
@@ -60,6 +61,11 @@ const menuItems: MenuItem[] = [
         label: "Category",
         path: "/categories",
         icon: Tag,
+      },
+      {
+        label: "Country",
+        path: "/countries",
+        icon: Globe,
       },
       {
         label: "Price",

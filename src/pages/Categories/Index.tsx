@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import { categoryService } from "../../services/categoryService";
+import Pagination from "../../components/ui/pagination";
 
 import {
   ArrowDown,
   ArrowUp,
-  ChevronLeft,
   ChevronRight,
   Edit,
   Filter,
@@ -211,14 +211,7 @@ export default function CategoryIndex() {
     sortedCategories.length
   );
 
-  // =========================================================
-  // PAGE NUMBERS
-  // =========================================================
 
-  const pageNumbers = Array.from(
-    { length: totalPages },
-    (_, index) => index + 1
-  );
 
   // =========================================================
   // SEARCH
@@ -444,7 +437,7 @@ export default function CategoryIndex() {
 
         <Link
           to="/categories/create"
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-blue-700 hover:to-emerald-600"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-blue-700 hover:to-emerald-600 cursor-pointer"
         >
           <Plus className="h-4 w-4" />
 
@@ -490,7 +483,7 @@ export default function CategoryIndex() {
                   onClick={() =>
                     handleSearch("")
                   }
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -509,7 +502,7 @@ export default function CategoryIndex() {
                   )
                 }
                 className={`
-                  inline-flex h-11 items-center gap-2 rounded-xl border px-4 text-sm font-medium transition
+                  inline-flex h-11 items-center gap-2 rounded-xl border px-4 text-sm font-medium transition cursor-pointer
 
                   ${
                     showFilters ||
@@ -543,7 +536,7 @@ export default function CategoryIndex() {
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="inline-flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
+                  className="inline-flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
                 >
                   <X className="h-4 w-4" />
 
@@ -647,7 +640,7 @@ export default function CategoryIndex() {
                     onClick={() =>
                       handleSort("id")
                     }
-                    className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 hover:text-blue-600"
+                    className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 hover:text-blue-600 cursor-pointer"
                   >
                     #
 
@@ -663,7 +656,7 @@ export default function CategoryIndex() {
                     onClick={() =>
                       handleSort("name")
                     }
-                    className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 hover:text-blue-600"
+                    className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 hover:text-blue-600 cursor-pointer"
                   >
                     Category
 
@@ -679,7 +672,7 @@ export default function CategoryIndex() {
                     onClick={() =>
                       handleSort("slug")
                     }
-                    className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 hover:text-blue-600"
+                    className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 hover:text-blue-600 cursor-pointer"
                   >
                     Slug
 
@@ -695,7 +688,7 @@ export default function CategoryIndex() {
                     onClick={() =>
                       handleSort("parent")
                     }
-                    className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 hover:text-blue-600"
+                    className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 hover:text-blue-600 cursor-pointer"
                   >
                     Parent
 
@@ -711,7 +704,7 @@ export default function CategoryIndex() {
                     onClick={() =>
                       handleSort("description")
                     }
-                    className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 hover:text-blue-600"
+                    className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 hover:text-blue-600 cursor-pointer"
                   >
                     Description
 
@@ -727,7 +720,7 @@ export default function CategoryIndex() {
                     onClick={() =>
                       handleSort("status")
                     }
-                    className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 hover:text-blue-600"
+                    className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 hover:text-blue-600 cursor-pointer"
                   >
                     Status
 
@@ -743,7 +736,7 @@ export default function CategoryIndex() {
                     onClick={() =>
                       handleSort("createdAt")
                     }
-                    className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 hover:text-blue-600"
+                    className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 hover:text-blue-600 cursor-pointer"
                   >
                     Created
 
@@ -846,7 +839,7 @@ export default function CategoryIndex() {
                           }
                           title="Click to change status"
                           className={`
-                            inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition hover:opacity-80
+                            inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition hover:opacity-80 cursor-pointer
 
                             ${
                               category.status ===
@@ -899,7 +892,7 @@ export default function CategoryIndex() {
                               )
                             }
                             title="Edit Category"
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 cursor-pointer"
                           >
                             <Edit className="h-4 w-4" />
                           </button>
@@ -914,7 +907,7 @@ export default function CategoryIndex() {
                               )
                             }
                             title="Delete Category"
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 cursor-pointer"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -947,7 +940,7 @@ export default function CategoryIndex() {
                       <button
                         type="button"
                         onClick={clearFilters}
-                        className="mt-4 text-sm font-semibold text-blue-600 hover:text-blue-700"
+                        className="mt-4 text-sm font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
                       >
                         Clear filters
                       </button>
@@ -1009,7 +1002,7 @@ export default function CategoryIndex() {
                         )
                       }
                       className={`
-                        inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold
+                        inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold cursor-pointer
 
                         ${
                           category.status ===
@@ -1090,7 +1083,7 @@ export default function CategoryIndex() {
                           `/categories/${category.id}/edit`
                         )
                       }
-                      className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-slate-200 py-2 text-sm font-medium text-slate-600 hover:bg-blue-50 hover:text-blue-600"
+                      className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-slate-200 py-2 text-sm font-medium text-slate-600 hover:bg-blue-50 hover:text-blue-600 cursor-pointer"
                     >
                       <Edit className="h-4 w-4" />
 
@@ -1104,7 +1097,7 @@ export default function CategoryIndex() {
                           category
                         )
                       }
-                      className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-slate-200 py-2 text-sm font-medium text-slate-600 hover:bg-red-50 hover:text-red-600"
+                      className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-slate-200 py-2 text-sm font-medium text-slate-600 hover:bg-red-50 hover:text-red-600 cursor-pointer"
                     >
                       <Trash2 className="h-4 w-4" />
 
@@ -1130,7 +1123,7 @@ export default function CategoryIndex() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="mt-4 text-sm font-semibold text-blue-600"
+                className="mt-4 text-sm font-semibold text-blue-600 cursor-pointer"
               >
                 Clear filters
               </button>
@@ -1142,102 +1135,15 @@ export default function CategoryIndex() {
             PAGINATION
         ==================================================== */}
 
-        <div className="flex flex-col gap-4 border-t border-slate-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-
-          {/* Showing */}
-
-          <p className="text-sm text-slate-500">
-            Showing{" "}
-            <span className="font-semibold text-slate-700">
-              {startRecord}
-            </span>{" "}
-            to{" "}
-            <span className="font-semibold text-slate-700">
-              {endRecord}
-            </span>{" "}
-            of{" "}
-            <span className="font-semibold text-slate-700">
-              {
-                sortedCategories.length
-              }
-            </span>{" "}
-            categories
-          </p>
-
-          {/* Pagination */}
-
-          {totalPages > 1 && (
-            <div className="flex items-center gap-1">
-
-              {/* Previous */}
-
-              <button
-                type="button"
-                disabled={
-                  safeCurrentPage === 1
-                }
-                onClick={() =>
-                  setCurrentPage(
-                    (page) =>
-                      Math.max(
-                        page - 1,
-                        1
-                      )
-                  )
-                }
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-
-              {/* Page Numbers */}
-
-              {pageNumbers.map((page) => (
-                <button
-                  type="button"
-                  key={page}
-                  onClick={() =>
-                    setCurrentPage(page)
-                  }
-                  className={`
-                    inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-2 text-sm font-medium transition
-
-                    ${
-                      safeCurrentPage ===
-                      page
-                        ? "bg-blue-600 text-white shadow-sm"
-                        : "border border-slate-200 text-slate-600 hover:bg-blue-50 hover:text-blue-600"
-                    }
-                  `}
-                >
-                  {page}
-                </button>
-              ))}
-
-              {/* Next */}
-
-              <button
-                type="button"
-                disabled={
-                  safeCurrentPage ===
-                  totalPages
-                }
-                onClick={() =>
-                  setCurrentPage(
-                    (page) =>
-                      Math.min(
-                        page + 1,
-                        totalPages
-                      )
-                  )
-                }
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-          )}
-        </div>
+        <Pagination
+          currentPage={safeCurrentPage}
+          totalPages={totalPages}
+          totalItems={sortedCategories.length}
+          from={startRecord}
+          to={endRecord}
+          itemName="categories"
+          onPageChange={(page) => setCurrentPage(page)}
+        />
       </div>
     </div>
   );

@@ -10,6 +10,11 @@ import CategoryIndex from "./pages/Categories/Index";
 import CategoryCreate from "./pages/Categories/Create";
 import CategoryEdit from "./pages/Categories/Edit";
 
+// Countries
+import CountryIndex from "./pages/Countries/Index";
+import CountryCreate from "./pages/Countries/Create";
+import CountryEdit from "./pages/Countries/Edit";
+
 function PlaceholderPage({ title }: { title: string }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
@@ -75,6 +80,38 @@ export default function App() {
         element={
           <AdminLayout>
             <CategoryEdit />
+          </AdminLayout>
+        }
+      />
+
+      {/* ================= COUNTRIES ================= */}
+
+      {/* Country Index */}
+      <Route
+        path="/countries"
+        element={
+          <AdminLayout>
+            <CountryIndex />
+          </AdminLayout>
+        }
+      />
+
+      {/* Add Country */}
+      <Route
+        path="/countries/create"
+        element={
+          <AdminLayout>
+            <CountryCreate />
+          </AdminLayout>
+        }
+      />
+
+      {/* Edit Country */}
+      <Route
+        path="/countries/:id/edit"
+        element={
+          <AdminLayout>
+            <CountryEdit />
           </AdminLayout>
         }
       />
