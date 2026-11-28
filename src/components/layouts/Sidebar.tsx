@@ -24,6 +24,8 @@ import {
   KeyRound,
   ClipboardList,
   UserRound,
+  Store,
+  CreditCard,
 } from "lucide-react";
 
 type SidebarProps = {
@@ -140,8 +142,24 @@ const menuItems: MenuItem[] = [
   // ================= VENDORS =================
   {
     label: "Vendors",
-    icon: Users,
-    path: "/vendors",
+    icon: Store,
+    children: [
+      {
+        label: "All Vendors",
+        path: "/vendors",
+        icon: Users,
+      },
+      {
+        label: "Vendor Addresses",
+        path: "/vendor-addresses",
+        icon: MapPin,
+      },
+      {
+        label: "Bank Details",
+        path: "/vendor-bank",
+        icon: CreditCard,
+      },
+    ],
   },
 
   // ================= ENQUIRY =================

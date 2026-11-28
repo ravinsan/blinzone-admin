@@ -40,6 +40,21 @@ import EnquiryIndex from "./pages/Enquiries/Index";
 import EnquiryCreate from "./pages/Enquiries/Create";
 import EnquiryEdit from "./pages/Enquiries/Edit";
 
+// Vendors
+import VendorIndex from "./pages/Vendors/Index";
+import VendorCreate from "./pages/Vendors/Create";
+import VendorEdit from "./pages/Vendors/Edit";
+
+// Vendor Addresses
+import VendorAddressIndex from "./pages/Vendors/Addresses/Index";
+import VendorAddressCreate from "./pages/Vendors/Addresses/Create";
+import VendorAddressEdit from "./pages/Vendors/Addresses/Edit";
+
+// Vendor Bank Details
+import VendorBankIndex from "./pages/Vendors/BankDetails/Index";
+import VendorBankCreate from "./pages/Vendors/BankDetails/Create";
+import VendorBankEdit from "./pages/Vendors/BankDetails/Edit";
+
 function PlaceholderPage({ title }: { title: string }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
@@ -271,40 +286,96 @@ export default function App() {
 
       {/* ================= VENDORS ================= */}
 
+      {/* Vendor Index */}
       <Route
         path="/vendors"
         element={
           <AdminLayout>
-            <PlaceholderPage title="All Vendors" />
+            <VendorIndex />
           </AdminLayout>
         }
       />
 
+      {/* Add Vendor */}
       <Route
         path="/vendors/create"
         element={
           <AdminLayout>
-            <PlaceholderPage title="Add Vendor" />
+            <VendorCreate />
           </AdminLayout>
         }
       />
 
-      {/* ================= SERVICES ================= */}
-
+      {/* Edit Vendor */}
       <Route
-        path="/services"
+        path="/vendors/:id/edit"
         element={
           <AdminLayout>
-            <PlaceholderPage title="All Services" />
+            <VendorEdit />
           </AdminLayout>
         }
       />
 
+      {/* ================= VENDOR ADDRESSES ================= */}
+
+      {/* Vendor Address Index */}
       <Route
-        path="/services/create"
+        path="/vendor-addresses"
         element={
           <AdminLayout>
-            <PlaceholderPage title="Add Service" />
+            <VendorAddressIndex />
+          </AdminLayout>
+        }
+      />
+
+      {/* Add Vendor Address */}
+      <Route
+        path="/vendor-addresses/create"
+        element={
+          <AdminLayout>
+            <VendorAddressCreate />
+          </AdminLayout>
+        }
+      />
+
+      {/* Edit Vendor Address */}
+      <Route
+        path="/vendor-addresses/:id/edit"
+        element={
+          <AdminLayout>
+            <VendorAddressEdit />
+          </AdminLayout>
+        }
+      />
+
+      {/* ================= VENDOR BANK DETAILS ================= */}
+
+      {/* Vendor Bank Index */}
+      <Route
+        path="/vendor-bank"
+        element={
+          <AdminLayout>
+            <VendorBankIndex />
+          </AdminLayout>
+        }
+      />
+
+      {/* Add Vendor Bank */}
+      <Route
+        path="/vendor-bank/create"
+        element={
+          <AdminLayout>
+            <VendorBankCreate />
+          </AdminLayout>
+        }
+      />
+
+      {/* Edit Vendor Bank */}
+      <Route
+        path="/vendor-bank/:id/edit"
+        element={
+          <AdminLayout>
+            <VendorBankEdit />
           </AdminLayout>
         }
       />

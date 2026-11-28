@@ -110,8 +110,12 @@ export default function ServiceEdit() {
           setSelectedVendor({
             id: service.vendor.id,
             business_name: service.vendor.business_name || service.vendor.name || "",
-            owner_name: service.vendor.owner_name,
-          });
+            owner_name: service.vendor.owner_name || "",
+            phone: (service.vendor as any).phone || "",
+            email: (service.vendor as any).email || "",
+            status: "Active",
+            createdAt: "-",
+          } as VendorItem);
         }
       })
       .catch((err) => {

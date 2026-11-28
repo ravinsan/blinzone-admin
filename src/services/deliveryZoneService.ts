@@ -71,6 +71,33 @@ export const deliveryZoneService = {
   },
 
   /**
+   * Options loader for AsyncSelect component
+   */
+  async getOptions(
+    query: string,
+    pageNum: number
+  ): Promise<{
+    options: { value: string; label: string; subLabel?: string; data: any }[];
+    hasMore: boolean;
+  }> {
+    const res = await deliveryZoneService.getAll({
+      search: query.trim() || undefined,
+      page: pageNum,
+      per_page: 10,
+    });
+
+    const options = (res.data || []).map((z) => ({
+      value: String(z.id),
+      label: `${z.city_name} (${z.pincode})`,
+      subLabel: `Pincode: ${z.pincode}`,
+      data: z,
+    }));
+
+    const hasMore = (res.current_page || 1) < (res.last_page || 1);
+    return { options, hasMore };
+  },
+
+  /**
    * Fetch single delivery zone by ID
    */
   async getById(id: number | string): Promise<DeliveryZone | null> {
