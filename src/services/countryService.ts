@@ -80,6 +80,39 @@ export const countryService = {
   },
 
   /**
+   * Search and paginate countries for AsyncSelect with debouncing and infinite scroll
+   */
+  async getOptions(
+    search = "",
+    page = 1
+  ): Promise<{
+    options: Array<{ value: string; label: string; subLabel?: string; data?: any }>;
+    hasMore: boolean;
+  }> {
+    const res = await this.getAll({
+      search: search.trim() || undefined,
+      page,
+    });
+    const options = (res.data || []).map((c) => ({
+      value: String(c.id),
+      label: c.name,
+      subLabel: c.code || undefined,
+      data: c,
+    }));
+    const hasMore = (res.current_page || 1) < (res.last_page || 1);
+    return { options, hasMore };
+  },
+
+  /**
+   * Fetch countries for dropdown lists (using default API response)
+   */
+  async getAllList(): Promise<Country[]> {
+    const res = await api.get<ApiResponse<PaginatedData<any>>>("/countries");
+    const list = res?.data?.data || [];
+    return list.map(formatCountry);
+  },
+
+  /**
    * Fetch single country by ID
    */
   async getById(id: number | string): Promise<Country | null> {

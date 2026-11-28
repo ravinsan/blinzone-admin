@@ -15,6 +15,7 @@ import {
   Ruler,
   Image,
   Globe,
+  MapPin,
   Shield,
   Menu as MenuIcon,
   KeyRound,
@@ -66,6 +67,11 @@ const menuItems: MenuItem[] = [
         label: "Country",
         path: "/countries",
         icon: Globe,
+      },
+      {
+        label: "State",
+        path: "/states",
+        icon: MapPin,
       },
       {
         label: "Price",

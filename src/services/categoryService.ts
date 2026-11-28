@@ -127,10 +127,10 @@ export const categoryService = {
   },
 
   /**
-   * Fetch categories list for dropdowns
+   * Fetch categories list for dropdowns (using default API response)
    */
   async getAllList(): Promise<CategoryItem[]> {
-    const res = await api.get<ApiResponse<PaginatedData<any>>>("/categories?per_page=100");
+    const res = await api.get<ApiResponse<PaginatedData<any>>>("/categories");
     const list = res?.data?.data || [];
     return list.map(formatCategory);
   },

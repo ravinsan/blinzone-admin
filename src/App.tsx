@@ -15,6 +15,11 @@ import CountryIndex from "./pages/Countries/Index";
 import CountryCreate from "./pages/Countries/Create";
 import CountryEdit from "./pages/Countries/Edit";
 
+// States
+import StateIndex from "./pages/States/Index";
+import StateCreate from "./pages/States/Create";
+import StateEdit from "./pages/States/Edit";
+
 function PlaceholderPage({ title }: { title: string }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
@@ -112,6 +117,38 @@ export default function App() {
         element={
           <AdminLayout>
             <CountryEdit />
+          </AdminLayout>
+        }
+      />
+
+      {/* ================= STATES ================= */}
+
+      {/* State Index */}
+      <Route
+        path="/states"
+        element={
+          <AdminLayout>
+            <StateIndex />
+          </AdminLayout>
+        }
+      />
+
+      {/* Add State */}
+      <Route
+        path="/states/create"
+        element={
+          <AdminLayout>
+            <StateCreate />
+          </AdminLayout>
+        }
+      />
+
+      {/* Edit State */}
+      <Route
+        path="/states/:id/edit"
+        element={
+          <AdminLayout>
+            <StateEdit />
           </AdminLayout>
         }
       />
