@@ -20,6 +20,11 @@ import StateIndex from "./pages/States/Index";
 import StateCreate from "./pages/States/Create";
 import StateEdit from "./pages/States/Edit";
 
+// Cities
+import CityIndex from "./pages/Cities/Index";
+import CityCreate from "./pages/Cities/Create";
+import CityEdit from "./pages/Cities/Edit";
+
 function PlaceholderPage({ title }: { title: string }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
@@ -149,6 +154,38 @@ export default function App() {
         element={
           <AdminLayout>
             <StateEdit />
+          </AdminLayout>
+        }
+      />
+
+      {/* ================= CITIES ================= */}
+
+      {/* City Index */}
+      <Route
+        path="/cities"
+        element={
+          <AdminLayout>
+            <CityIndex />
+          </AdminLayout>
+        }
+      />
+
+      {/* Add City */}
+      <Route
+        path="/cities/create"
+        element={
+          <AdminLayout>
+            <CityCreate />
+          </AdminLayout>
+        }
+      />
+
+      {/* Edit City */}
+      <Route
+        path="/cities/:id/edit"
+        element={
+          <AdminLayout>
+            <CityEdit />
           </AdminLayout>
         }
       />
