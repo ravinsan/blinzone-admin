@@ -168,7 +168,7 @@ export default function SubCategoryEdit() {
       if (form.description.trim()) {
         payload.append("description", form.description.trim());
       }
-      payload.append("status", form.status);
+      payload.append("status", form.status === "Active" ? "1" : "0");
 
       if (imageFile) {
         payload.append("image", imageFile);
