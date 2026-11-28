@@ -85,6 +85,24 @@ export const AsyncSelect: React.FC<AsyncSelectProps> = ({
     }
   }, [value, options]);
 
+  // If value is provided on mount but selectedOption is not yet set and options are empty, load first page
+  useEffect(() => {
+    if (value && value !== "All" && !selectedOption && options.length === 0) {
+      loadOptionsRef.current("", 1)
+        .then((res) => {
+          setOptions(res.options || []);
+          setHasMore(Boolean(res.hasMore));
+          const found = (res.options || []).find(
+            (opt) => String(opt.value) === String(value)
+          );
+          if (found) {
+            setSelectedOption(found);
+          }
+        })
+        .catch((err) => console.error("AsyncSelect auto-resolve error:", err));
+    }
+  }, [value, selectedOption, options.length]);
+
   // Calculate dropdown position dynamically (for React Portal)
   const updatePosition = useCallback(() => {
     if (!triggerRef.current) return;

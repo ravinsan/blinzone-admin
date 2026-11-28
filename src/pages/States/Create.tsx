@@ -5,6 +5,7 @@ import Swal from "sweetalert2";
 
 import { stateService } from "../../services/stateService";
 import { countryService } from "../../services/countryService";
+import type { Country } from "../../types/country";
 import AsyncSelect from "../../components/ui/async-select";
 
 export default function StateCreate() {
@@ -18,23 +19,41 @@ export default function StateCreate() {
     status: "Active",
   });
 
+  const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
 
-  // Load countries for default selection if needed
+  // Load countries for default selection or query param selection
   useEffect(() => {
-    countryService
-      .getAllList()
-      .then((data) => {
-        if (!form.country_id && data.length > 0) {
-          setForm((current) => ({
-            ...current,
-            country_id: String(data[0].id),
-          }));
-        }
-      })
-      .catch((err) => console.error("Failed to load countries:", err));
-  }, []);
+    const qCountryId = searchParams.get("country_id");
+    if (qCountryId) {
+      countryService
+        .getById(qCountryId)
+        .then((country) => {
+          if (country) {
+            setSelectedCountry(country);
+            setForm((current) => ({
+              ...current,
+              country_id: String(country.id),
+            }));
+          }
+        })
+        .catch((err) => console.error("Failed to load country:", err));
+    } else {
+      countryService
+        .getAllList()
+        .then((data) => {
+          if (!form.country_id && data.length > 0) {
+            setSelectedCountry(data[0]);
+            setForm((current) => ({
+              ...current,
+              country_id: String(data[0].id),
+            }));
+          }
+        })
+        .catch((err) => console.error("Failed to load countries:", err));
+    }
+  }, [searchParams]);
 
   const loadCountryOptions = useCallback(
     (query: string, pageNum: number) => countryService.getOptions(query, pageNum),
@@ -164,11 +183,24 @@ export default function StateCreate() {
 
             <AsyncSelect
               value={form.country_id}
-              onChange={(val) => handleChange("country_id", val)}
+              onChange={(val, opt) => {
+                handleChange("country_id", val);
+                setSelectedCountry(opt?.data || null);
+              }}
               loadOptions={loadCountryOptions}
               placeholder="Search or select country..."
               searchPlaceholder="Type country name..."
               prefixIcon={<Globe className="h-4 w-4" />}
+              initialSelectedOption={
+                selectedCountry
+                  ? {
+                      value: String(selectedCountry.id),
+                      label: selectedCountry.name,
+                      subLabel: selectedCountry.code ? `Code: ${selectedCountry.code}` : undefined,
+                      data: selectedCountry,
+                    }
+                  : undefined
+              }
             />
 
             {errors.country_id && (

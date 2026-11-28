@@ -5,6 +5,7 @@ import Swal from "sweetalert2";
 
 import { stateService } from "../../services/stateService";
 import { countryService } from "../../services/countryService";
+import type { Country } from "../../types/country";
 import AsyncSelect from "../../components/ui/async-select";
 
 export default function StateEdit() {
@@ -19,11 +20,12 @@ export default function StateEdit() {
     status: "Active",
   });
 
+  const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // Load existing state details
+  // Load existing state and country details
   useEffect(() => {
     if (!id) return;
 
@@ -35,9 +37,11 @@ export default function StateEdit() {
     }
 
     setLoading(true);
-    stateService
-      .getById(id, countryId)
-      .then((stateItem) => {
+    Promise.all([
+      stateService.getById(id, countryId),
+      countryService.getById(countryId),
+    ])
+      .then(([stateItem, countryItem]) => {
         if (stateItem) {
           setForm({
             country_id: String(stateItem.country_id),
@@ -46,14 +50,29 @@ export default function StateEdit() {
             status: stateItem.status || "Active",
           });
         }
+        if (countryItem) {
+          setSelectedCountry(countryItem);
+        }
       })
       .catch((err) => {
-        console.error("Failed to load state:", err);
+        console.error("Failed to load state or country details:", err);
       })
       .finally(() => {
         setLoading(false);
       });
   }, [id, searchParams]);
+
+  // Synchronize country details if country_id changes
+  useEffect(() => {
+    if (form.country_id && (!selectedCountry || String(selectedCountry.id) !== form.country_id)) {
+      countryService
+        .getById(form.country_id)
+        .then((c) => {
+          if (c) setSelectedCountry(c);
+        })
+        .catch((e) => console.error("Failed to load country details:", e));
+    }
+  }, [form.country_id]);
 
   const loadCountryOptions = useCallback(
     (query: string, pageNum: number) => countryService.getOptions(query, pageNum),
@@ -190,11 +209,24 @@ export default function StateEdit() {
 
               <AsyncSelect
                 value={form.country_id}
-                onChange={(val) => handleChange("country_id", val)}
+                onChange={(val, opt) => {
+                  handleChange("country_id", val);
+                  setSelectedCountry(opt?.data || null);
+                }}
                 loadOptions={loadCountryOptions}
                 placeholder="Search or select country..."
                 searchPlaceholder="Type country name..."
                 prefixIcon={<Globe className="h-4 w-4" />}
+                initialSelectedOption={
+                  selectedCountry
+                    ? {
+                        value: String(selectedCountry.id),
+                        label: selectedCountry.name,
+                        subLabel: selectedCountry.code ? `Code: ${selectedCountry.code}` : undefined,
+                        data: selectedCountry,
+                      }
+                    : undefined
+                }
               />
 
               {errors.country_id && (
