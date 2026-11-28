@@ -72,6 +72,23 @@ import UnitIndex from "./pages/Units/Index";
 import Profile from "./pages/Profile/Index";
 import ChangePassword from "./pages/Profile/ChangePassword";
 
+// Manage User (Menus, Permissions, Roles, Users)
+import MenuIndex from "./pages/Menus/Index";
+import MenuCreate from "./pages/Menus/Create";
+import MenuEdit from "./pages/Menus/Edit";
+
+import PermissionIndex from "./pages/Permissions/Index";
+import PermissionCreate from "./pages/Permissions/Create";
+import PermissionEdit from "./pages/Permissions/Edit";
+
+import RoleIndex from "./pages/Roles/Index";
+import RoleCreate from "./pages/Roles/Create";
+import RoleEdit from "./pages/Roles/Edit";
+
+import UserIndex from "./pages/Users/Index";
+import UserCreate from "./pages/Users/Create";
+import UserEdit from "./pages/Users/Edit";
+
 function PlaceholderPage({ title }: { title: string }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
@@ -481,6 +498,112 @@ export default function App() {
         element={
           <AdminLayout>
             <UnitIndex />
+          </AdminLayout>
+        }
+      />
+
+      {/* ================= MANAGE USER MODULES ================= */}
+
+      {/* Menus */}
+      <Route
+        path="/menus"
+        element={
+          <AdminLayout>
+            <MenuIndex />
+          </AdminLayout>
+        }
+      />
+      <Route
+        path="/menus/create"
+        element={
+          <AdminLayout>
+            <MenuCreate />
+          </AdminLayout>
+        }
+      />
+      <Route
+        path="/menus/:id/edit"
+        element={
+          <AdminLayout>
+            <MenuEdit />
+          </AdminLayout>
+        }
+      />
+
+      {/* Permissions */}
+      <Route
+        path="/permissions"
+        element={
+          <AdminLayout>
+            <PermissionIndex />
+          </AdminLayout>
+        }
+      />
+      <Route
+        path="/permissions/create"
+        element={
+          <AdminLayout>
+            <PermissionCreate />
+          </AdminLayout>
+        }
+      />
+      <Route
+        path="/permissions/:id/edit"
+        element={
+          <AdminLayout>
+            <PermissionEdit />
+          </AdminLayout>
+        }
+      />
+
+      {/* Roles */}
+      <Route
+        path="/roles"
+        element={
+          <AdminLayout>
+            <RoleIndex />
+          </AdminLayout>
+        }
+      />
+      <Route
+        path="/roles/create"
+        element={
+          <AdminLayout>
+            <RoleCreate />
+          </AdminLayout>
+        }
+      />
+      <Route
+        path="/roles/:id/edit"
+        element={
+          <AdminLayout>
+            <RoleEdit />
+          </AdminLayout>
+        }
+      />
+
+      {/* Users */}
+      <Route
+        path="/users"
+        element={
+          <AdminLayout>
+            <UserIndex />
+          </AdminLayout>
+        }
+      />
+      <Route
+        path="/users/create"
+        element={
+          <AdminLayout>
+            <UserCreate />
+          </AdminLayout>
+        }
+      />
+      <Route
+        path="/users/:id/edit"
+        element={
+          <AdminLayout>
+            <UserEdit />
           </AdminLayout>
         }
       />
