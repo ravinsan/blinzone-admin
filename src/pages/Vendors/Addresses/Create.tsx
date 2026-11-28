@@ -26,6 +26,8 @@ import { stateService } from "../../../services/stateService";
 import { cityService } from "../../../services/cityService";
 import { deliveryZoneService } from "../../../services/deliveryZoneService";
 import type { Vendor } from "../../../types/vendor";
+import type { Country } from "../../../types/country";
+import type { DeliveryZone } from "../../../types/deliveryZone";
 import type { State } from "../../../types/state";
 import type { City } from "../../../types/city";
 import AsyncSelect from "../../../components/ui/async-select";
@@ -38,6 +40,8 @@ export default function VendorAddressCreate() {
     searchParams.get("vendor_id") || ""
   );
   const [selectedVendor, setSelectedVendor] = useState<Vendor | null>(null);
+  const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
+  const [selectedDeliveryZone, setSelectedDeliveryZone] = useState<DeliveryZone | null>(null);
 
   const [form, setForm] = useState({
     address_1: "",
@@ -383,11 +387,24 @@ export default function VendorAddressCreate() {
               </label>
               <AsyncSelect
                 value={form.country_id}
-                onChange={(val) => handleChange("country_id", val)}
+                onChange={(val, opt) => {
+                  handleChange("country_id", val);
+                  setSelectedCountry(opt?.data || null);
+                }}
                 loadOptions={(q, p) => countryService.getOptions(q, p)}
                 placeholder="Select Country..."
                 searchPlaceholder="Search country..."
                 prefixIcon={<Globe className="h-4 w-4" />}
+                initialSelectedOption={
+                  selectedCountry
+                    ? {
+                        value: String(selectedCountry.id),
+                        label: selectedCountry.name,
+                        subLabel: selectedCountry.code ? `Code: ${selectedCountry.code}` : undefined,
+                        data: selectedCountry,
+                      }
+                    : undefined
+                }
               />
               {errors.country_id && (
                 <p className="mt-1 text-xs text-red-500">{errors.country_id}</p>
@@ -459,11 +476,24 @@ export default function VendorAddressCreate() {
               </label>
               <AsyncSelect
                 value={form.delivery_zone_id}
-                onChange={(val) => handleChange("delivery_zone_id", val)}
+                onChange={(val, opt) => {
+                  handleChange("delivery_zone_id", val);
+                  setSelectedDeliveryZone(opt?.data || null);
+                }}
                 loadOptions={(q, p) => deliveryZoneService.getOptions(q, p)}
                 placeholder="Select Delivery Zone..."
                 searchPlaceholder="Search city / pincode..."
                 prefixIcon={<Building2 className="h-4 w-4" />}
+                initialSelectedOption={
+                  selectedDeliveryZone
+                    ? {
+                        value: String(selectedDeliveryZone.id),
+                        label: `${selectedDeliveryZone.city_name} (${selectedDeliveryZone.pincode})`,
+                        subLabel: `Pincode: ${selectedDeliveryZone.pincode}`,
+                        data: selectedDeliveryZone,
+                      }
+                    : undefined
+                }
               />
               {errors.delivery_zone_id && (
                 <p className="mt-1 text-xs text-red-500">{errors.delivery_zone_id}</p>
