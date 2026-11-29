@@ -1,0 +1,457 @@
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import Swal from "sweetalert2";
+import {
+  Building2,
+  ChevronRight,
+  CreditCard,
+  Edit,
+  Mail,
+  MapPin,
+  Phone,
+  Plus,
+  Search,
+  Trash2,
+  Truck,
+  Users,
+  X,
+} from "lucide-react";
+
+import { vendorService } from "../../services/vendorService";
+import type { Vendor } from "../../types/vendor";
+import Pagination from "../../components/ui/pagination";
+
+export default function VendorIndex() {
+  const [vendors, setVendors] = useState<Vendor[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  // Filter states
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [status, setStatus] = useState("All");
+
+  // Server-side pagination states
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
+  const [from, setFrom] = useState<number | null>(null);
+  const [to, setTo] = useState<number | null>(null);
+  const [perPage, setPerPage] = useState(10);
+
+  // Debounce search input (300ms)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+      setCurrentPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  // Load vendors
+  const loadVendors = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await vendorService.getAll({
+        search: debouncedSearch.trim() || undefined,
+        status: status !== "All" ? status : undefined,
+        page: currentPage,
+      });
+
+      setVendors(res.data || []);
+      setCurrentPage(res.current_page || 1);
+      setTotalPages(res.last_page || 1);
+      setTotalItems(res.total || 0);
+      setFrom(res.from || 0);
+      setTo(res.to || 0);
+      setPerPage(res.per_page || 10);
+    } catch (error) {
+      console.error("Failed to load vendors:", error);
+      setVendors([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [debouncedSearch, status, currentPage]);
+
+  useEffect(() => {
+    loadVendors();
+  }, [loadVendors]);
+
+  // Toggle Status
+  const handleToggleStatus = async (item: Vendor) => {
+    try {
+      await vendorService.toggleStatus(item.id);
+      setVendors((prev) =>
+        prev.map((v) =>
+          v.id === item.id
+            ? { ...v, status: v.status === "Active" ? "Inactive" : "Active" }
+            : v
+        )
+      );
+      Swal.fire({
+        title: "Updated!",
+        text: `Vendor status changed to ${item.status === "Active" ? "Inactive" : "Active"}.`,
+        icon: "success",
+        timer: 1500,
+        showConfirmButton: false,
+      });
+    } catch (error) {
+      console.error(error);
+      Swal.fire({
+        title: "Error",
+        text: "Failed to update vendor status.",
+        icon: "error",
+        confirmButtonColor: "#2563eb",
+      });
+    }
+  };
+
+  // Delete Vendor
+  const handleDelete = async (item: Vendor) => {
+    const result = await Swal.fire({
+      title: "Are you sure?",
+      text: `Do you want to delete vendor "${item.business_name || item.owner_name}"? All associated addresses and bank details will also be deleted.`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Yes, delete vendor",
+      cancelButtonText: "Cancel",
+      reverseButtons: true,
+      confirmButtonColor: "#dc2626",
+      cancelButtonColor: "#64748b",
+    });
+
+    if (!result.isConfirmed) return;
+
+    try {
+      await vendorService.delete(item.id);
+      Swal.fire({
+        title: "Deleted!",
+        text: "Vendor has been deleted successfully.",
+        icon: "success",
+        confirmButtonText: "OK",
+        confirmButtonColor: "#2563eb",
+      });
+      loadVendors();
+    } catch (error: any) {
+      console.error(error);
+      Swal.fire({
+        title: "Error",
+        text: error?.message || "Failed to delete vendor.",
+        icon: "error",
+        confirmButtonColor: "#2563eb",
+      });
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div className="mb-1 flex items-center gap-2 text-sm text-slate-500">
+            <span>Manage Vendors</span>
+            <ChevronRight className="h-4 w-4" />
+            <span className="font-medium text-slate-700">Vendors</span>
+          </div>
+
+          <h1 className="text-2xl font-bold text-slate-800">
+            All Vendors
+          </h1>
+
+          <p className="mt-1 text-sm text-slate-500">
+            Manage vendor profiles, store information, addresses, and banking.
+          </p>
+        </div>
+
+        <Link
+          to="/vendors/create"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-blue-700 hover:to-emerald-600 cursor-pointer"
+        >
+          <Plus className="h-4 w-4" />
+          Add Vendor
+        </Link>
+      </div>
+
+      {/* Main Card */}
+      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        {/* Search & Status Bar */}
+        <div className="border-b border-slate-200 p-4">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            {/* Search Input */}
+            <div className="relative w-full lg:max-w-md">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search business, owner, phone, or email..."
+                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-10 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-100"
+              />
+
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+
+            {/* Status Filter Tabs */}
+            <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-1">
+              {["All", "Active", "Inactive"].map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => {
+                    setStatus(item);
+                    setCurrentPage(1);
+                  }}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                    status === item
+                      ? "bg-white text-blue-600 shadow-sm"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Table */}
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm text-slate-600">
+            <thead className="border-b border-slate-100 bg-slate-50/75 text-xs uppercase text-slate-400">
+              <tr>
+                <th className="px-6 py-4 font-semibold text-center w-16">S.N.</th>
+                <th className="px-6 py-4 font-semibold text-slate-700">Vendor / Store</th>
+                <th className="px-6 py-4 font-semibold text-slate-700">Contact Details</th>
+                <th className="px-6 py-4 font-semibold text-slate-700">Delivery Coverage</th>
+                <th className="px-6 py-4 font-semibold text-slate-700">Status</th>
+                <th className="px-6 py-4 font-semibold text-slate-700">Created Date</th>
+                <th className="px-6 py-4 font-semibold text-right">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody className="divide-y divide-slate-100">
+              {loading ? (
+                Array.from({ length: 5 }).map((_, i) => (
+                  <tr key={i} className="animate-pulse">
+                    <td className="px-6 py-4 text-center">
+                      <div className="mx-auto h-4 w-6 rounded bg-slate-100" />
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="h-4 w-40 rounded bg-slate-100" />
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="h-4 w-32 rounded bg-slate-100" />
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="h-4 w-28 rounded bg-slate-100" />
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="h-6 w-16 rounded-full bg-slate-100" />
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="h-4 w-20 rounded bg-slate-100" />
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      <div className="ml-auto h-8 w-24 rounded bg-slate-100" />
+                    </td>
+                  </tr>
+                ))
+              ) : vendors.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="px-6 py-12 text-center">
+                    <div className="mx-auto max-w-sm text-center">
+                      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                        <Users className="h-6 w-6" />
+                      </div>
+                      <h3 className="mt-4 font-semibold text-slate-800">
+                        No Vendors Found
+                      </h3>
+                      <p className="mt-1 text-sm text-slate-500">
+                        {debouncedSearch || status !== "All"
+                          ? "No vendors match your search criteria. Try clearing filters."
+                          : "Start onboarding vendors to show them here."}
+                      </p>
+                      <div className="mt-5">
+                        <Link
+                          to="/vendors/create"
+                          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 cursor-pointer"
+                        >
+                          <Plus className="h-4 w-4" />
+                          Add First Vendor
+                        </Link>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              ) : (
+                vendors.map((vendor, index) => {
+                  const serialNumber = (currentPage - 1) * perPage + index + 1;
+                  const isActive = vendor.status === "Active";
+
+                  return (
+                    <tr
+                      key={vendor.id}
+                      className="transition hover:bg-slate-50/70"
+                    >
+                      <td className="px-6 py-4 text-center text-xs font-semibold text-slate-400">
+                        {serialNumber}
+                      </td>
+
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-3">
+                          {vendor.logo ? (
+                            <img
+                              src={vendor.logo}
+                              alt={vendor.business_name}
+                              className="h-10 w-10 rounded-xl object-cover border border-slate-100"
+                              onError={(e) => {
+                                (e.currentTarget as HTMLElement).style.display = "none";
+                              }}
+                            />
+                          ) : (
+                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                              <Building2 className="h-5 w-5" />
+                            </div>
+                          )}
+                          <div>
+                            <span className="font-semibold text-slate-800">
+                              {vendor.business_name}
+                            </span>
+                            <p className="text-xs text-slate-400">
+                              Owner: {vendor.owner_name}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+
+                      <td className="px-6 py-4">
+                        <div className="flex flex-col gap-0.5 text-xs text-slate-600">
+                          <span className="flex items-center gap-1.5 font-medium">
+                            <Phone className="h-3 w-3 text-slate-400" />
+                            {vendor.phone}
+                          </span>
+                          {vendor.email && (
+                            <span className="flex items-center gap-1.5 text-slate-400">
+                              <Mail className="h-3 w-3" />
+                              {vendor.email}
+                            </span>
+                          )}
+                        </div>
+                      </td>
+
+                      <td className="px-6 py-4 text-xs text-slate-700">
+                        {vendor.total_distance_cover ? (
+                          <div className="flex items-center gap-1.5">
+                            <Truck className="h-3.5 w-3.5 text-slate-400" />
+                            <span>{vendor.total_distance_cover} km cover</span>
+                          </div>
+                        ) : (
+                          <span className="text-slate-400">-</span>
+                        )}
+                        {vendor.delivery_time && (
+                          <p className="text-[11px] text-slate-400 mt-0.5">
+                            Time: {vendor.delivery_time}
+                          </p>
+                        )}
+                      </td>
+
+                      <td className="px-6 py-4">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleStatus(vendor)}
+                          title="Click to toggle status"
+                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
+                            isActive
+                              ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                              : "bg-red-50 text-red-700 hover:bg-red-100"
+                          }`}
+                        >
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              isActive ? "bg-emerald-500" : "bg-red-500"
+                            }`}
+                          />
+                          {vendor.status}
+                        </button>
+                      </td>
+
+                      <td className="px-6 py-4 text-xs text-slate-500">
+                        {vendor.createdAt || "-"}
+                      </td>
+
+                      <td className="px-6 py-4 text-right">
+                        <div className="flex items-center justify-end gap-1.5">
+                          {/* Addresses link */}
+                          <Link
+                            to={`/vendor-addresses?vendor_id=${vendor.id}`}
+                            className="flex h-8 items-center gap-1 rounded-lg border border-slate-200 px-2 text-xs font-medium text-slate-600 transition hover:border-blue-400 hover:bg-blue-50 hover:text-blue-600 cursor-pointer"
+                            title="Manage Addresses"
+                          >
+                            <MapPin className="h-3.5 w-3.5" />
+                            <span>Addresses</span>
+                          </Link>
+
+                          {/* Bank details link */}
+                          <Link
+                            to={`/vendor-bank?vendor_id=${vendor.id}`}
+                            className="flex h-8 items-center gap-1 rounded-lg border border-slate-200 px-2 text-xs font-medium text-slate-600 transition hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-600 cursor-pointer"
+                            title="Manage Bank Details"
+                          >
+                            <CreditCard className="h-3.5 w-3.5" />
+                            <span>Bank</span>
+                          </Link>
+
+                          {/* Edit button */}
+                          <Link
+                            to={`/vendors/${vendor.id}/edit`}
+                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-blue-400 hover:bg-blue-50 hover:text-blue-600 cursor-pointer"
+                            title="Edit Vendor"
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Link>
+
+                          {/* Delete button */}
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(vendor)}
+                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-red-400 hover:bg-red-50 hover:text-red-600 cursor-pointer"
+                            title="Delete Vendor"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Pagination */}
+        {totalItems > 0 && (
+          <div className="border-t border-slate-100 p-4">
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={totalItems}
+              from={from}
+              to={to}
+              perPage={perPage}
+              itemName="vendors"
+              onPageChange={setCurrentPage}
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

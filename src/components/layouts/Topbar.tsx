@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { authService } from "../../services/authService";
 import {
   Bell,
   ChevronDown,
+  KeyRound,
   LogOut,
   Menu,
   Search,
@@ -22,11 +24,13 @@ export default function Topbar({
   const navigate = useNavigate();
 
   const [profileOpen, setProfileOpen] = useState(false);
+  const currentUser = authService.getCurrentUser();
+  const displayName = currentUser?.name || "Admin";
+  const displayEmail = currentUser?.email || "admin@blinzone.com";
+  const initial = displayName.charAt(0).toUpperCase();
 
   const handleLogout = () => {
-    localStorage.removeItem("blinzone_admin");
-    sessionStorage.removeItem("blinzone_admin");
-
+    authService.logout();
     navigate("/login");
   };
 
@@ -74,12 +78,12 @@ export default function Topbar({
               className="flex items-center gap-3 rounded-xl px-2 py-1.5 transition hover:bg-slate-50"
             >
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-emerald-500 text-sm font-bold text-white">
-                A
+                {initial}
               </div>
 
               <div className="hidden text-left sm:block">
                 <p className="text-sm font-semibold text-slate-700">
-                  Admin
+                  {displayName}
                 </p>
 
                 <p className="text-xs text-slate-400">
@@ -95,11 +99,11 @@ export default function Topbar({
               <div className="absolute right-0 top-14 z-50 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
                 <div className="border-b border-slate-100 px-3 py-3">
                   <p className="font-semibold text-slate-700">
-                    Admin
+                    {displayName}
                   </p>
 
                   <p className="text-xs text-slate-400">
-                    admin@blinzone.com
+                    {displayEmail}
                   </p>
                 </div>
 
@@ -113,6 +117,18 @@ export default function Topbar({
                 >
                   <UserRound className="h-4 w-4" />
                   My Profile
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileOpen(false);
+                    navigate("/change-password");
+                  }}
+                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition hover:bg-blue-50 hover:text-blue-600"
+                >
+                  <KeyRound className="h-4 w-4" />
+                  Change Password
                 </button>
 
                 <button

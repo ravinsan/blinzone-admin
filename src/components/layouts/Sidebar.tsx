@@ -11,15 +11,21 @@ import {
   Tag,
   Users,
   Wrench,
-  List,
   DollarSign,
   Ruler,
   Image,
+  Globe,
+  MapPin,
+  Building2,
+  Truck,
+  Briefcase,
   Shield,
   Menu as MenuIcon,
   KeyRound,
   ClipboardList,
   UserRound,
+  Store,
+  CreditCard,
 } from "lucide-react";
 
 type SidebarProps = {
@@ -63,6 +69,36 @@ const menuItems: MenuItem[] = [
         icon: Tag,
       },
       {
+        label: "Sub Category",
+        path: "/sub-categories",
+        icon: Tag,
+      },
+      {
+        label: "Country",
+        path: "/countries",
+        icon: Globe,
+      },
+      {
+        label: "State",
+        path: "/states",
+        icon: MapPin,
+      },
+      {
+        label: "City",
+        path: "/cities",
+        icon: Building2,
+      },
+      {
+        label: "Delivery Zone",
+        path: "/delivery-zones",
+        icon: Truck,
+      },
+      {
+        label: "Service",
+        path: "/services",
+        icon: Briefcase,
+      },
+      {
         label: "Price",
         path: "/prices",
         icon: DollarSign,
@@ -73,8 +109,8 @@ const menuItems: MenuItem[] = [
         icon: Ruler,
       },
       {
-        label: "Banner",
-        path: "/banners",
+        label: "Sliders",
+        path: "/sliders",
         icon: Image,
       },
     ],
@@ -111,8 +147,24 @@ const menuItems: MenuItem[] = [
   // ================= VENDORS =================
   {
     label: "Vendors",
-    icon: Users,
-    path: "/vendors",
+    icon: Store,
+    children: [
+      {
+        label: "All Vendors",
+        path: "/vendors",
+        icon: Users,
+      },
+      {
+        label: "Vendor Addresses",
+        path: "/vendor-addresses",
+        icon: MapPin,
+      },
+      {
+        label: "Bank Details",
+        path: "/vendor-bank",
+        icon: CreditCard,
+      },
+    ],
   },
 
   // ================= ENQUIRY =================
@@ -133,7 +185,18 @@ const menuItems: MenuItem[] = [
   {
     label: "Setting",
     icon: Settings,
-    path: "/settings",
+    children: [
+      {
+        label: "My Profile",
+        path: "/settings/profile",
+        icon: UserRound,
+      },
+      {
+        label: "Change Password",
+        path: "/change-password",
+        icon: KeyRound,
+      },
+    ],
   },
 ];
 

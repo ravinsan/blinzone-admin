@@ -1,14 +1,19 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, ShieldCheck } from "lucide-react";
 
 import { Button } from "../components/ui/button";
 import { Card } from "../components/ui/card";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
+import { authService } from "../services/authService";
 
 export default function Login() {
   const navigate = useNavigate();
+
+  if (authService.isAuthenticated()) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -70,7 +75,7 @@ export default function Login() {
     }
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const emailValidation = validateEmail(email);
@@ -84,14 +89,15 @@ export default function Login() {
       return;
     }
 
-    // Dummy login
-    if (rememberMe) {
-      localStorage.setItem("blinzone_admin", "true");
-    } else {
-      sessionStorage.setItem("blinzone_admin", "true");
+    try {
+      await authService.login(
+        { email: email.trim(), password },
+        rememberMe
+      );
+      navigate("/dashboard");
+    } catch (err: any) {
+      setPasswordError(err?.message || "Invalid email or password.");
     }
-
-    navigate("/dashboard");
   };
 
   return (
