@@ -13,7 +13,7 @@ import {
   UserRound,
 } from "lucide-react";
 import Swal from "sweetalert2";
-import { authService } from "../../services/authService";
+import { authService } from "@/services/authService";
 
 export default function ChangePassword() {
   const navigate = useNavigate();

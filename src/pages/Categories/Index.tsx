@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
-import { categoryService, type CategoryItem } from "../../services/categoryService";
-import Pagination from "../../components/ui/pagination";
+import { categoryService, type CategoryItem } from "@/services/categoryService";
+import Pagination from "@/components/ui/pagination";
 
 import {
   ArrowDown,

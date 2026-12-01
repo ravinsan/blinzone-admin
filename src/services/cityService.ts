@@ -1,6 +1,6 @@
 import { api } from "./apiClient";
-import type { ApiResponse } from "../types/api";
-import type { City } from "../types/city";
+import type { ApiResponse } from "@/types/api";
+import type { City } from "@/types/city";
 
 export const formatCity = (item: any): City => {
   const isAct =

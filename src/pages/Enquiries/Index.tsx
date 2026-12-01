@@ -17,9 +17,9 @@ import {
   X,
 } from "lucide-react";
 
-import { enquiryService } from "../../services/enquiryService";
-import type { Enquiry } from "../../types/enquiry";
-import Pagination from "../../components/ui/pagination";
+import { enquiryService } from "@/services/enquiryService";
+import type { Enquiry } from "@/types/enquiry";
+import Pagination from "@/components/ui/pagination";
 
 const STATUS_OPTIONS = ["All", "Pending", "In Progress", "Completed", "Cancelled"];
 

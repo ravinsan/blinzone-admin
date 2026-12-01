@@ -1,5 +1,5 @@
 import { api } from "./apiClient";
-import type { ApiResponse, PaginatedData } from "../types/api";
+import type { ApiResponse, PaginatedData } from "@/types/api";
 
 export interface CategoryItem {
   id: number;

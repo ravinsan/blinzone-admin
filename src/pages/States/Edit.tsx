@@ -3,10 +3,10 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { ArrowLeft, Globe, Save } from "lucide-react";
 import Swal from "sweetalert2";
 
-import { stateService } from "../../services/stateService";
-import { countryService } from "../../services/countryService";
-import type { Country } from "../../types/country";
-import AsyncSelect from "../../components/ui/async-select";
+import { stateService } from "@/services/stateService";
+import { countryService } from "@/services/countryService";
+import type { Country } from "@/types/country";
+import AsyncSelect from "@/components/ui/async-select";
 
 export default function StateEdit() {
   const navigate = useNavigate();

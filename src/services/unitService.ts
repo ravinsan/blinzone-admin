@@ -1,6 +1,6 @@
 import { api } from "./apiClient";
-import type { ApiResponse, PaginatedData } from "../types/api";
-import type { Unit, UnitFilterParams } from "../types/unit";
+import type { ApiResponse, PaginatedData } from "@/types/api";
+import type { Unit, UnitFilterParams } from "@/types/unit";
 
 export type { Unit, UnitFilterParams };
 export type UnitItem = Unit;

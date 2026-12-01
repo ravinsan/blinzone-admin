@@ -3,12 +3,12 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Building2, Globe, MapPin, Save } from "lucide-react";
 import Swal from "sweetalert2";
 
-import { cityService } from "../../services/cityService";
-import { stateService } from "../../services/stateService";
-import { countryService } from "../../services/countryService";
-import type { Country } from "../../types/country";
-import type { State } from "../../types/state";
-import AsyncSelect from "../../components/ui/async-select";
+import { cityService } from "@/services/cityService";
+import { stateService } from "@/services/stateService";
+import { countryService } from "@/services/countryService";
+import type { Country } from "@/types/country";
+import type { State } from "@/types/state";
+import AsyncSelect from "@/components/ui/async-select";
 
 export default function CityCreate() {
   const navigate = useNavigate();

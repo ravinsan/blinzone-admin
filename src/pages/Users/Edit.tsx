@@ -2,9 +2,9 @@ import { useEffect, useState, type FormEvent, type ChangeEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Lock, Mail, Phone, Save, Shield, Upload, UserRound, X } from "lucide-react";
 import Swal from "sweetalert2";
-import { userService } from "../../services/userService";
-import { roleService } from "../../services/roleService";
-import type { Role } from "../../types/role";
+import { userService } from "@/services/userService";
+import { roleService } from "@/services/roleService";
+import type { Role } from "@/types/role";
 
 export default function UserEdit() {
   const { id } = useParams<{ id: string }>();

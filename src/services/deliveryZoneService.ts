@@ -1,6 +1,6 @@
 import { api } from "./apiClient";
-import type { ApiResponse, PaginatedData } from "../types/api";
-import type { DeliveryZone, DeliveryZoneFilterParams } from "../types/deliveryZone";
+import type { ApiResponse, PaginatedData } from "@/types/api";
+import type { DeliveryZone, DeliveryZoneFilterParams } from "@/types/deliveryZone";
 
 export const formatDeliveryZone = (item: any): DeliveryZone => {
   let created = "-";

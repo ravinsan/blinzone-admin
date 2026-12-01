@@ -3,7 +3,7 @@ import { Navigate } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
 import Footer from "./Footer";
-import { authService } from "../../services/authService";
+import { authService } from "@/services/authService";
 
 type AdminLayoutProps = {
   children: ReactNode;

@@ -1,6 +1,6 @@
 import { api } from "./apiClient";
-import type { ApiResponse } from "../types/api";
-import type { Role, RoleFilterParams } from "../types/role";
+import type { ApiResponse } from "@/types/api";
+import type { Role, RoleFilterParams } from "@/types/role";
 
 export const formatRole = (item: any): Role => {
   const isAct =

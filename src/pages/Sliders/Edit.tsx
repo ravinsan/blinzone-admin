@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 
-import { sliderService } from "../../services/sliderService";
+import { sliderService } from "@/services/sliderService";
 
 export default function SliderEdit() {
   const navigate = useNavigate();

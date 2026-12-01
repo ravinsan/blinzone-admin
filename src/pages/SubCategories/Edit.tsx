@@ -12,8 +12,8 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 
-import { subCategoryService } from "../../services/subCategoryService";
-import AsyncSelect from "../../components/ui/async-select";
+import { subCategoryService } from "@/services/subCategoryService";
+import AsyncSelect from "@/components/ui/async-select";
 
 export default function SubCategoryEdit() {
   const navigate = useNavigate();

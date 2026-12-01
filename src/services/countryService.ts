@@ -1,6 +1,6 @@
 import { api } from "./apiClient";
-import type { ApiResponse, PaginatedData } from "../types/api";
-import type { Country, CountryFilterParams } from "../types/country";
+import type { ApiResponse, PaginatedData } from "@/types/api";
+import type { Country, CountryFilterParams } from "@/types/country";
 
 export const formatCountry = (item: any): Country => {
   const isAct =

@@ -19,18 +19,18 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 
-import { vendorAddressService } from "../../../services/vendorAddressService";
-import { vendorService } from "../../../services/vendorService";
-import { countryService } from "../../../services/countryService";
-import { stateService } from "../../../services/stateService";
-import { cityService } from "../../../services/cityService";
-import { deliveryZoneService } from "../../../services/deliveryZoneService";
-import type { Vendor } from "../../../types/vendor";
-import type { Country } from "../../../types/country";
-import type { DeliveryZone } from "../../../types/deliveryZone";
-import type { State } from "../../../types/state";
-import type { City } from "../../../types/city";
-import AsyncSelect from "../../../components/ui/async-select";
+import { vendorAddressService } from "@/services/vendorAddressService";
+import { vendorService } from "@/services/vendorService";
+import { countryService } from "@/services/countryService";
+import { stateService } from "@/services/stateService";
+import { cityService } from "@/services/cityService";
+import { deliveryZoneService } from "@/services/deliveryZoneService";
+import type { Vendor } from "@/types/vendor";
+import type { Country } from "@/types/country";
+import type { DeliveryZone } from "@/types/deliveryZone";
+import type { State } from "@/types/state";
+import type { City } from "@/types/city";
+import AsyncSelect from "@/components/ui/async-select";
 
 export default function VendorAddressCreate() {
   const navigate = useNavigate();

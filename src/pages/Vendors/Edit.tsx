@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 
-import { vendorService } from "../../services/vendorService";
+import { vendorService } from "@/services/vendorService";
 
 export default function VendorEdit() {
   const navigate = useNavigate();

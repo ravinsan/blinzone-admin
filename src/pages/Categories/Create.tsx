@@ -2,7 +2,8 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Save } from "lucide-react";
 import Swal from "sweetalert2";
-import { categoryService } from "../../services/categoryService";
+import { categoryService } from "@/services/categoryService";
+import SlugInput from "@/components/ui/slug-input";
 
 export default function CategoryCreate() {
   const navigate = useNavigate();
@@ -19,14 +20,6 @@ export default function CategoryCreate() {
     Record<string, string>
   >({});
 
-  const generateSlug = (value: string) => {
-    return value
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
-  };
-
   const handleChange = (
     field: string,
     value: string
@@ -34,9 +27,6 @@ export default function CategoryCreate() {
     setForm((current) => ({
       ...current,
       [field]: value,
-      ...(field === "name" && !current.slug
-        ? { slug: generateSlug(value) }
-        : {}),
     }));
 
     setErrors((current) => ({
@@ -171,35 +161,17 @@ export default function CategoryCreate() {
           </div>
 
           {/* Slug */}
-          <div>
-            <label
-              htmlFor="slug"
-              className="mb-2 block text-sm font-medium text-slate-700"
-            >
-              Slug <span className="text-red-500">*</span>
-            </label>
-
-            <input
-              id="slug"
-              type="text"
-              value={form.slug}
-              onChange={(event) =>
-                handleChange("slug", event.target.value)
-              }
-              placeholder="ac-repair"
-              className={`h-11 w-full rounded-xl border bg-white px-3 text-sm outline-none transition ${
-                errors.slug
-                  ? "border-red-400 focus:ring-2 focus:ring-red-100"
-                  : "border-slate-200 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
-              }`}
-            />
-
-            {errors.slug && (
-              <p className="mt-1 text-xs text-red-500">
-                {errors.slug}
-              </p>
-            )}
-          </div>
+          <SlugInput
+            id="slug"
+            label="Slug"
+            required
+            sourceValue={form.name}
+            value={form.slug}
+            onChange={(value) => handleChange("slug", value)}
+            placeholder="ac-repair"
+            error={errors.slug}
+            autoGenerate
+          />
 
           {/* Parent */}
           <div>

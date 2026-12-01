@@ -12,9 +12,9 @@ import {
   X,
 } from "lucide-react";
 
-import { sliderService } from "../../services/sliderService";
-import type { Slider } from "../../types/slider";
-import Pagination from "../../components/ui/pagination";
+import { sliderService } from "@/services/sliderService";
+import type { Slider } from "@/types/slider";
+import Pagination from "@/components/ui/pagination";
 
 export default function SliderIndex() {
   const [sliders, setSliders] = useState<Slider[]>([]);

@@ -12,10 +12,10 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 
-import { vendorBankService } from "../../../services/vendorBankService";
-import { vendorService } from "../../../services/vendorService";
-import type { Vendor } from "../../../types/vendor";
-import AsyncSelect from "../../../components/ui/async-select";
+import { vendorBankService } from "@/services/vendorBankService";
+import { vendorService } from "@/services/vendorService";
+import type { Vendor } from "@/types/vendor";
+import AsyncSelect from "@/components/ui/async-select";
 
 export default function VendorBankCreate() {
   const navigate = useNavigate();

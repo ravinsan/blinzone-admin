@@ -12,9 +12,9 @@ import {
   X,
 } from "lucide-react";
 
-import { deliveryZoneService } from "../../services/deliveryZoneService";
-import type { DeliveryZone } from "../../types/deliveryZone";
-import Pagination from "../../components/ui/pagination";
+import { deliveryZoneService } from "@/services/deliveryZoneService";
+import type { DeliveryZone } from "@/types/deliveryZone";
+import Pagination from "@/components/ui/pagination";
 
 export default function DeliveryZoneIndex() {
   const [deliveryZones, setDeliveryZones] = useState<DeliveryZone[]>([]);

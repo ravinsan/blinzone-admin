@@ -18,7 +18,7 @@ import {
   UserCheck,
 } from "lucide-react";
 
-import { authService, type AdminUser } from "../../services/authService";
+import { authService, type AdminUser } from "@/services/authService";
 
 export default function Profile() {
   const navigate = useNavigate();

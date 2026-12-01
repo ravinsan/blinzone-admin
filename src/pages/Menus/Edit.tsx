@@ -2,8 +2,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, FolderTree, Link2, ListOrdered, Save, Tag } from "lucide-react";
 import Swal from "sweetalert2";
-import { menuService } from "../../services/menuService";
-import type { Menu } from "../../types/menu";
+import { menuService } from "@/services/menuService";
+import type { Menu } from "@/types/menu";
 
 export default function MenuEdit() {
   const { id } = useParams<{ id: string }>();

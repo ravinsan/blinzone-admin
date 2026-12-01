@@ -10,9 +10,9 @@ import {
   X,
 } from "lucide-react";
 
-import { roleService } from "../../services/roleService";
-import type { Role } from "../../types/role";
-import Pagination from "../../components/ui/pagination";
+import { roleService } from "@/services/roleService";
+import type { Role } from "@/types/role";
+import Pagination from "@/components/ui/pagination";
 
 export default function RoleIndex() {
   const [roles, setRoles] = useState<Role[]>([]);

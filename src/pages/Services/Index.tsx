@@ -14,10 +14,10 @@ import {
   X,
 } from "lucide-react";
 
-import { serviceService } from "../../services/serviceService";
-import { categoryService, type CategoryItem } from "../../services/categoryService";
-import type { Service } from "../../types/service";
-import Pagination from "../../components/ui/pagination";
+import { serviceService } from "@/services/serviceService";
+import { categoryService, type CategoryItem } from "@/services/categoryService";
+import type { Service } from "@/types/service";
+import Pagination from "@/components/ui/pagination";
 
 export default function ServiceIndex() {
   const [services, setServices] = useState<Service[]>([]);

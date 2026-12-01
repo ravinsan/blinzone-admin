@@ -10,9 +10,9 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 
-import { vendorBankService } from "../../../services/vendorBankService";
-import { vendorService } from "../../../services/vendorService";
-import type { Vendor } from "../../../types/vendor";
+import { vendorBankService } from "@/services/vendorBankService";
+import { vendorService } from "@/services/vendorService";
+import type { Vendor } from "@/types/vendor";
 
 export default function VendorBankEdit() {
   const navigate = useNavigate();

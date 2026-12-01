@@ -16,14 +16,14 @@ import {
   X,
 } from "lucide-react";
 
-import { cityService } from "../../services/cityService";
-import { stateService } from "../../services/stateService";
-import { countryService } from "../../services/countryService";
-import type { City } from "../../types/city";
-import type { State } from "../../types/state";
-import type { Country } from "../../types/country";
-import Pagination from "../../components/ui/pagination";
-import AsyncSelect from "../../components/ui/async-select";
+import { cityService } from "@/services/cityService";
+import { stateService } from "@/services/stateService";
+import { countryService } from "@/services/countryService";
+import type { City } from "@/types/city";
+import type { State } from "@/types/state";
+import type { Country } from "@/types/country";
+import Pagination from "@/components/ui/pagination";
+import AsyncSelect from "@/components/ui/async-select";
 
 type SortKey = "id" | "name" | "status" | "createdAt";
 type SortDirection = "asc" | "desc";

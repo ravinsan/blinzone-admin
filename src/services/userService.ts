@@ -1,6 +1,6 @@
 import { api } from "./apiClient";
-import type { ApiResponse } from "../types/api";
-import type { AdminAccount, AdminAccountFilterParams } from "../types/user";
+import type { ApiResponse } from "@/types/api";
+import type { AdminAccount, AdminAccountFilterParams } from "@/types/user";
 
 export const formatUser = (item: any): AdminAccount => {
   const isAct =

@@ -1,6 +1,6 @@
 import { api } from "./apiClient";
-import type { ApiResponse, PaginatedData } from "../types/api";
-import type { Vendor, VendorFilterParams } from "../types/vendor";
+import type { ApiResponse, PaginatedData } from "@/types/api";
+import type { Vendor, VendorFilterParams } from "@/types/vendor";
 
 export type { Vendor, VendorFilterParams };
 export type VendorItem = Vendor;

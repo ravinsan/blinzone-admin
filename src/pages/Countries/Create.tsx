@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Save } from "lucide-react";
 import Swal from "sweetalert2";
 
-import { countryService } from "../../services/countryService";
+import { countryService } from "@/services/countryService";
 
 export default function CountryCreate() {
   const navigate = useNavigate();

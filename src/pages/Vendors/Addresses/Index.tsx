@@ -14,11 +14,11 @@ import {
   X,
 } from "lucide-react";
 
-import { vendorAddressService } from "../../../services/vendorAddressService";
-import { vendorService } from "../../../services/vendorService";
-import type { VendorAddress, Vendor } from "../../../types/vendor";
-import Pagination from "../../../components/ui/pagination";
-import AsyncSelect from "../../../components/ui/async-select";
+import { vendorAddressService } from "@/services/vendorAddressService";
+import { vendorService } from "@/services/vendorService";
+import type { VendorAddress, Vendor } from "@/types/vendor";
+import Pagination from "@/components/ui/pagination";
+import AsyncSelect from "@/components/ui/async-select";
 
 export default function VendorAddressIndex() {
   const [searchParams, setSearchParams] = useSearchParams();

@@ -2,7 +2,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Save } from "lucide-react";
 import Swal from "sweetalert2";
-import { categoryService } from "../../services/categoryService";
+import { categoryService } from "@/services/categoryService";
+import SlugInput from "@/components/ui/slug-input";
 
 export default function CategoryEdit() {
   const navigate = useNavigate();
@@ -178,34 +179,17 @@ export default function CategoryEdit() {
           </div>
 
           {/* Slug */}
-          <div>
-            <label
-              htmlFor="slug"
-              className="mb-2 block text-sm font-medium text-slate-700"
-            >
-              Slug <span className="text-red-500">*</span>
-            </label>
-
-            <input
-              id="slug"
-              type="text"
-              value={form.slug}
-              onChange={(event) =>
-                handleChange("slug", event.target.value)
-              }
-              className={`h-11 w-full rounded-xl border bg-white px-3 text-sm outline-none ${
-                errors.slug
-                  ? "border-red-400"
-                  : "border-slate-200 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
-              }`}
-            />
-
-            {errors.slug && (
-              <p className="mt-1 text-xs text-red-500">
-                {errors.slug}
-              </p>
-            )}
-          </div>
+          <SlugInput
+            id="slug"
+            label="Slug"
+            required
+            sourceValue={form.name}
+            value={form.slug}
+            onChange={(value) => handleChange("slug", value)}
+            placeholder="ac-repair"
+            error={errors.slug}
+            autoGenerate={false}
+          />
 
           {/* Parent */}
           <div>

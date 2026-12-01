@@ -11,11 +11,11 @@ import {
   X,
 } from "lucide-react";
 
-import { permissionService } from "../../services/permissionService";
-import { menuService } from "../../services/menuService";
-import type { Permission } from "../../types/permission";
-import type { Menu } from "../../types/menu";
-import Pagination from "../../components/ui/pagination";
+import { permissionService } from "@/services/permissionService";
+import { menuService } from "@/services/menuService";
+import type { Permission } from "@/types/permission";
+import type { Menu } from "@/types/menu";
+import Pagination from "@/components/ui/pagination";
 
 export default function PermissionIndex() {
   const [permissions, setPermissions] = useState<Permission[]>([]);

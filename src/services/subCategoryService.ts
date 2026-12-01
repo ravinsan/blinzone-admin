@@ -1,6 +1,6 @@
 import { api } from "./apiClient";
-import type { ApiResponse, PaginatedData } from "../types/api";
-import type { SubCategory, SubCategoryFilterParams } from "../types/subcategory";
+import type { ApiResponse, PaginatedData } from "@/types/api";
+import type { SubCategory, SubCategoryFilterParams } from "@/types/subcategory";
 
 const resolveImageUrl = (path?: string | null): string | null => {
   if (!path || typeof path !== "string") return null;

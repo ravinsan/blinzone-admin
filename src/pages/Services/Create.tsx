@@ -13,11 +13,12 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 
-import { serviceService } from "../../services/serviceService";
-import { categoryService, type CategoryItem } from "../../services/categoryService";
-import { vendorService, type VendorItem } from "../../services/vendorService";
-import { unitService, type UnitItem } from "../../services/unitService";
-import AsyncSelect from "../../components/ui/async-select";
+import { serviceService } from "@/services/serviceService";
+import { categoryService, type CategoryItem } from "@/services/categoryService";
+import { vendorService, type VendorItem } from "@/services/vendorService";
+import { unitService, type UnitItem } from "@/services/unitService";
+import AsyncSelect from "@/components/ui/async-select";
+import SlugInput from "@/components/ui/slug-input";
 
 export default function ServiceCreate() {
   const navigate = useNavigate();
@@ -425,23 +426,16 @@ export default function ServiceCreate() {
           </div>
 
           {/* Slug */}
-          <div>
-            <label
-              htmlFor="slug"
-              className="mb-2 block text-sm font-medium text-slate-700"
-            >
-              Slug <span className="text-xs text-slate-400 font-normal">(optional, auto-generated)</span>
-            </label>
-
-            <input
-              id="slug"
-              type="text"
-              value={form.slug}
-              onChange={(e) => handleChange("slug", e.target.value)}
-              placeholder="e.g. ac-repair-service"
-              className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
-            />
-          </div>
+          <SlugInput
+            id="slug"
+            label="Slug"
+            hint="(optional, auto-generated)"
+            sourceValue={form.name}
+            value={form.slug}
+            onChange={(value) => handleChange("slug", value)}
+            placeholder="e.g. ac-repair-service"
+            autoGenerate
+          />
 
           {/* Pricing & Unit */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:col-span-2">
