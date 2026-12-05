@@ -38,8 +38,10 @@ export interface SlugInputProps {
   onChange: (value: string) => void;
   placeholder?: string;
   error?: string;
-  /** Continuously sync slug while typing sourceValue until manually edited (true for Create, false for Edit) */
+  /** Allow the Auto button to keep the slug synced with sourceValue until manually edited */
   autoGenerate?: boolean;
+  /** Start in manual mode while keeping auto-generation available via the Auto button */
+  initialManual?: boolean;
   disabled?: boolean;
   className?: string;
 }
@@ -59,10 +61,11 @@ export function SlugInput({
   placeholder = "auto-generated-slug",
   error,
   autoGenerate = true,
+  initialManual = !autoGenerate,
   disabled = false,
   className,
 }: SlugInputProps) {
-  const [isManual, setIsManual] = useState(!autoGenerate);
+  const [isManual, setIsManual] = useState(initialManual);
 
   const onChangeRef = useRef(onChange);
   useEffect(() => {

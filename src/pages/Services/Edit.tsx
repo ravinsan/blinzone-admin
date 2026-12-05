@@ -38,7 +38,6 @@ export default function ServiceEdit() {
     max_price: "",
     short_description: "",
     description: "",
-    experience: "",
     service_area: "",
     pincode: "",
     status: "Active",
@@ -76,7 +75,7 @@ export default function ServiceEdit() {
     setLoading(true);
     serviceService
       .getById(id)
-      .then((service) => {
+      .then(async (service) => {
         if (!service) {
           Swal.fire({
             title: "Not Found",
@@ -106,7 +105,6 @@ export default function ServiceEdit() {
               : "",
           short_description: service.short_description || "",
           description: service.description || "",
-          experience: service.experience || "",
           service_area: service.service_area || "",
           pincode: service.pincode || "",
           status: service.status || "Active",
@@ -153,6 +151,35 @@ export default function ServiceEdit() {
             status: "Active",
             createdAt: "-",
           });
+        }
+
+        const [parentCategories, subcategories] = await Promise.all([
+          categoryService.getParentCategories(),
+          service.category_id
+            ? categoryService.getSubCategories(service.category_id)
+            : Promise.resolve([]),
+        ]);
+        const matchedCategory = parentCategories.find(
+          (category) => Number(category.id) === Number(service.category_id)
+        );
+        if (matchedCategory) {
+          setSelectedCategory({
+            id: matchedCategory.id,
+            name: matchedCategory.name,
+            slug: "",
+            parent: "Main Category",
+            parent_id: 0,
+            description: "",
+            status: "Active",
+            createdAt: "-",
+          });
+        }
+
+        const matchedSubcategory = subcategories.find(
+          (subcategory) => Number(subcategory.id) === Number(service.subcategory_id)
+        );
+        if (matchedSubcategory) {
+          setSelectedSubCategory(matchedSubcategory);
         }
       })
       .catch((err) => {
@@ -219,6 +246,7 @@ export default function ServiceEdit() {
       }
       setImageFile(file);
       setImagePreview(URL.createObjectURL(file));
+      setErrors((current) => ({ ...current, image: "" }));
     }
   };
 
@@ -244,6 +272,30 @@ export default function ServiceEdit() {
 
     if (!form.name.trim()) {
       newErrors.name = "Service name is required.";
+    }
+
+    if (!form.short_description.trim()) {
+      newErrors.short_description = "Short description is required.";
+    }
+
+    if (!form.description.trim()) {
+      newErrors.description = "Full description is required.";
+    }
+
+    if (!form.service_area.trim()) {
+      newErrors.service_area = "Service area is required.";
+    }
+
+    if (!form.pincode.trim()) {
+      newErrors.pincode = "Service pincode is required.";
+    }
+
+    if (!form.is_verified) {
+      newErrors.is_verified = "Verification is required.";
+    }
+
+    if (!imageFile && !existingImageUrl) {
+      newErrors.image = "Service image is required.";
     }
 
     if (form.price && isNaN(Number(form.price))) {
@@ -286,8 +338,6 @@ export default function ServiceEdit() {
         payload.append("short_description", form.short_description.trim());
       if (form.description.trim())
         payload.append("description", form.description.trim());
-      if (form.experience.trim())
-        payload.append("experience", form.experience.trim());
       if (form.service_area.trim())
         payload.append("service_area", form.service_area.trim());
       if (form.pincode.trim()) payload.append("pincode", form.pincode.trim());
@@ -634,12 +684,13 @@ export default function ServiceEdit() {
                 htmlFor="short_description"
                 className="mb-2 block text-sm font-medium text-slate-700"
               >
-                Short Description
+                Short Description <span className="text-red-500">*</span>
               </label>
 
               <input
                 id="short_description"
                 type="text"
+                required
                 value={form.short_description}
                 onChange={(e) =>
                   handleChange("short_description", e.target.value)
@@ -647,6 +698,11 @@ export default function ServiceEdit() {
                 placeholder="A brief summary for listings and cards..."
                 className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
               />
+              {errors.short_description && (
+                <p className="mt-1 text-xs text-red-500">
+                  {errors.short_description}
+                </p>
+              )}
             </div>
 
             {/* Full Description */}
@@ -655,23 +711,27 @@ export default function ServiceEdit() {
                 htmlFor="description"
                 className="mb-2 block text-sm font-medium text-slate-700"
               >
-                Full Description
+                Full Description <span className="text-red-500">*</span>
               </label>
 
               <textarea
                 id="description"
                 rows={4}
+                required
                 value={form.description}
                 onChange={(e) => handleChange("description", e.target.value)}
                 placeholder="Detailed description of what is included, terms, and requirements..."
                 className="w-full rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
               />
+              {errors.description && (
+                <p className="mt-1 text-xs text-red-500">{errors.description}</p>
+              )}
             </div>
 
             {/* Image Upload */}
             <div className="md:col-span-2">
               <label className="mb-2 block text-sm font-medium text-slate-700">
-                Service Image{" "}
+                Service Image <span className="text-red-500">*</span>{" "}
                 <span className="text-xs text-slate-400 font-normal">
                   (JPG, PNG, WebP up to 2MB)
                 </span>
@@ -720,44 +780,33 @@ export default function ServiceEdit() {
                   </label>
                 </div>
               </div>
+              {errors.image && (
+                <p className="mt-1 text-xs text-red-500">{errors.image}</p>
+              )}
             </div>
 
             {/* Area & Details */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:col-span-2">
-              <div>
-                <label
-                  htmlFor="experience"
-                  className="mb-2 block text-sm font-medium text-slate-700"
-                >
-                  Experience (e.g. 5 Years)
-                </label>
-
-                <input
-                  id="experience"
-                  type="text"
-                  value={form.experience}
-                  onChange={(e) => handleChange("experience", e.target.value)}
-                  placeholder="e.g. 3+ Years"
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
-                />
-              </div>
-
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:col-span-2">
               <div>
                 <label
                   htmlFor="service_area"
                   className="mb-2 block text-sm font-medium text-slate-700"
                 >
-                  Service Area
+                  Service Area <span className="text-red-500">*</span>
                 </label>
 
                 <input
                   id="service_area"
                   type="text"
+                  required
                   value={form.service_area}
                   onChange={(e) => handleChange("service_area", e.target.value)}
                   placeholder="e.g. South Delhi, Western Suburbs"
                   className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
                 />
+                {errors.service_area && (
+                  <p className="mt-1 text-xs text-red-500">{errors.service_area}</p>
+                )}
               </div>
 
               <div>
@@ -765,17 +814,21 @@ export default function ServiceEdit() {
                   htmlFor="pincode"
                   className="mb-2 block text-sm font-medium text-slate-700"
                 >
-                  Service Pincode
+                  Service Pincode <span className="text-red-500">*</span>
                 </label>
 
                 <input
                   id="pincode"
                   type="text"
+                  required
                   value={form.pincode}
                   onChange={(e) => handleChange("pincode", e.target.value)}
                   placeholder="e.g. 380001, 110001"
                   className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
                 />
+                {errors.pincode && (
+                  <p className="mt-1 text-xs text-red-500">{errors.pincode}</p>
+                )}
               </div>
             </div>
 
@@ -815,13 +868,14 @@ export default function ServiceEdit() {
 
               <div>
                 <label className="mb-2 block text-sm font-medium text-slate-700">
-                  Verification
+                  Verification <span className="text-red-500">*</span>
                 </label>
 
                 <div className="flex h-11 items-center">
                   <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
                     <input
                       type="checkbox"
+                      required
                       checked={form.is_verified}
                       onChange={(e) =>
                         handleChange("is_verified", e.target.checked)
@@ -831,6 +885,9 @@ export default function ServiceEdit() {
                     Verified Service
                   </label>
                 </div>
+                {errors.is_verified && (
+                  <p className="mt-1 text-xs text-red-500">{errors.is_verified}</p>
+                )}
               </div>
             </div>
           </div>

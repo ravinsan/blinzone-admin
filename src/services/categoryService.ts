@@ -15,6 +15,11 @@ export interface CategoryItem {
   raw?: any;
 }
 
+export interface ParentCategoryOption {
+  id: number;
+  name: string;
+}
+
 const resolveImageUrl = (path?: string | null): string | null => {
   if (!path || typeof path !== "string") return null;
   const trimmed = path.trim();
@@ -97,7 +102,7 @@ export const categoryService = {
     if (params?.status && params.status !== "All") {
       query.append("status", params.status === "Active" ? "1" : "0");
     }
-    if (params?.parent_id && params.parent_id !== "All") {
+    if (params?.parent_id !== undefined && params.parent_id !== "All") {
       query.append("parent_id", String(params.parent_id));
     }
     if (params?.page) {
@@ -138,6 +143,14 @@ export const categoryService = {
     const res = await api.get<ApiResponse<PaginatedData<any>>>("/categories");
     const list = res?.data?.data || [];
     return list.map(formatCategory);
+  },
+
+  async getParentCategories(): Promise<ParentCategoryOption[]> {
+    const res = await api.get<ApiResponse<ParentCategoryOption[]>>("/parent-categories");
+    if (!Array.isArray(res?.data)) {
+      throw new Error("Invalid parent categories response.");
+    }
+    return res.data;
   },
 
   /**
@@ -193,16 +206,30 @@ export const categoryService = {
   /**
    * Options for AsyncSelect
    */
-  async getOptions(search = "", page = 1) {
-    const res = await this.getAll({ search: search.trim() || undefined, page });
-    const options = (res.data || []).map((c) => ({
-      value: String(c.id),
-      label: c.name,
-      subLabel: c.parent && c.parent !== "Main Category" ? `Parent: ${c.parent}` : undefined,
-      data: c,
-    }));
-    const hasMore = (res.current_page || 1) < (res.last_page || 1);
-    return { options, hasMore };
+  async getOptions(search = "", _page = 1) {
+    const categories = await this.getParentCategories();
+    const query = search.trim().toLowerCase();
+    const filtered = query
+      ? categories.filter((category) => category.name.toLowerCase().includes(query))
+      : categories;
+    const options = filtered.map((category) => {
+      const data: CategoryItem = {
+        id: Number(category.id),
+        name: category.name,
+        slug: "",
+        parent: "Main Category",
+        parent_id: 0,
+        description: "",
+        status: "Active",
+        createdAt: "-",
+      };
+      return {
+        value: String(category.id),
+        label: category.name,
+        data,
+      };
+    });
+    return { options, hasMore: false };
   },
 
   /**

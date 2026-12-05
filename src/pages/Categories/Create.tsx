@@ -1,8 +1,11 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Save } from "lucide-react";
 import Swal from "sweetalert2";
-import { categoryService } from "@/services/categoryService";
+import {
+  categoryService,
+  type ParentCategoryOption,
+} from "@/services/categoryService";
 import SlugInput from "@/components/ui/slug-input";
 
 export default function CategoryCreate() {
@@ -11,15 +14,31 @@ export default function CategoryCreate() {
   const [form, setForm] = useState({
     name: "",
     slug: "",
-    parent: "",
+    parent: "0",
     order_no: "",
     description: "",
     status: "Active",
   });
 
+  const [parentCategories, setParentCategories] = useState<ParentCategoryOption[]>([]);
+
   const [errors, setErrors] = useState<
     Record<string, string>
   >({});
+
+  useEffect(() => {
+    categoryService.getParentCategories()
+      .then(setParentCategories)
+      .catch((error) => {
+        console.error("Failed to load parent categories:", error);
+        void Swal.fire({
+          title: "Error",
+          text: error?.message || "Failed to load parent categories.",
+          icon: "error",
+          confirmButtonColor: "#2563eb",
+        });
+      });
+  }, []);
 
   const handleChange = (
     field: string,
@@ -66,6 +85,7 @@ export default function CategoryCreate() {
       await categoryService.create({
         name: form.name.trim(),
         slug: form.slug.trim(),
+        ...(form.parent !== "0" && { parent_id: Number(form.parent) }),
         order_no: form.order_no !== "" ? Number(form.order_no) : null,
         description: form.description,
         status: form.status === "Active" ? 1 : 0,
@@ -207,18 +227,12 @@ export default function CategoryCreate() {
               }
               className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
             >
-              <option value="">Main Category</option>
-              <option value="Home Appliance">
-                Home Appliance
-              </option>
-              <option value="Home Services">
-                Home Services
-              </option>
-              <option value="Construction">
-                Construction
-              </option>
-              <option value="Electrical">Electrical</option>
-              <option value="Plumbing">Plumbing</option>
+              <option value="0">----Select Category----</option>
+              {parentCategories.map((category) => (
+                <option key={category.id} value={String(category.id)}>
+                  {category.name}
+                </option>
+              ))}
             </select>
           </div>
 

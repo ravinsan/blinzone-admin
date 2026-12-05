@@ -58,21 +58,47 @@ export default function CityIndex() {
 
   // 1. Initial Load: Load Countries
   useEffect(() => {
-    countryService
-      .getAllList()
-      .then((data) => {
+    const loadCountries = async () => {
+      try {
+        const data = await countryService.getAllList();
         setCountries(data);
         const queryCountryId = searchParams.get("country_id");
         if (queryCountryId && data.some((c) => String(c.id) === queryCountryId)) {
           setSelectedCountryId(queryCountryId);
           const found = data.find((c) => String(c.id) === queryCountryId);
           if (found) setSelectedCountryState(found);
-        } else if (data.length > 0) {
-          setSelectedCountryId(String(data[0].id));
-          setSelectedCountryState(data[0]);
+          return;
         }
-      })
-      .catch((err) => console.error("Failed to load countries:", err));
+
+        let defaultCountry = data.find(
+          (country) => country.name.trim().toLowerCase() === "india"
+        );
+        if (!defaultCountry) {
+          const result = await countryService.getAll({
+            search: "India",
+            per_page: 10,
+          });
+          const india = result.data.find(
+            (country) => country.name.trim().toLowerCase() === "india"
+          );
+          if (india) {
+            defaultCountry = india;
+            setCountries([...data, india]);
+          }
+        }
+
+        if (defaultCountry) {
+          setSelectedCountryId(String(defaultCountry.id));
+          setSelectedCountryState(defaultCountry);
+        } else {
+          console.error("India was not found in the countries list.");
+        }
+      } catch (error) {
+        console.error("Failed to load countries:", error);
+      }
+    };
+
+    void loadCountries();
   }, []);
 
   // 2. Load States whenever selectedCountryId changes

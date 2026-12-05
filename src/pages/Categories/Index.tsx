@@ -21,7 +21,6 @@ type SortKey =
   | "name"
   | "slug"
   | "parent"
-  | "description"
   | "order_no"
   | "status"
   | "createdAt";
@@ -69,9 +68,52 @@ export default function CategoryIndex() {
   const loadCategories = useCallback(async () => {
     setLoading(true);
     try {
+      const searchTerm = search.trim();
+      const showParentCategories = searchTerm === "#";
+
+      if (searchTerm && !showParentCategories) {
+        const matchingParents = (await categoryService.getParentCategories())
+          .filter((category) =>
+            category.name.toLowerCase().includes(searchTerm.toLowerCase())
+          );
+
+        if (matchingParents.length > 0) {
+          const categoryGroups = await Promise.all(
+            matchingParents.map(async (parentCategory) => {
+              const [parent, children] = await Promise.all([
+                categoryService.getById(parentCategory.id),
+                categoryService.getSubCategories(parentCategory.id),
+              ]);
+              return [
+                ...(parent ? [parent] : []),
+                ...children.map((child) => ({
+                  ...child,
+                  parent: parentCategory.name,
+                })),
+              ];
+            })
+          );
+          const uniqueCategories = Array.from(
+            new Map(categoryGroups.flat().map((category) => [category.id, category])).values()
+          );
+          const results = uniqueCategories.filter(
+            (category) => status === "All" || category.status === status
+          );
+
+          setCategories(results);
+          setCurrentPage(1);
+          setTotalPages(1);
+          setTotalItems(results.length);
+          setFrom(results.length > 0 ? 1 : null);
+          setTo(results.length > 0 ? results.length : null);
+          return;
+        }
+      }
+
       const res = await categoryService.getAll({
         page: currentPage,
-        search: search.trim() || undefined,
+        search: showParentCategories ? undefined : searchTerm || undefined,
+        parent_id: showParentCategories ? 0 : undefined,
         status: status !== "All" ? status : undefined,
       });
 
@@ -494,7 +536,7 @@ export default function CategoryIndex() {
                         key={parentName}
                         value={parentName}
                       >
-                        {parentName}
+                        {parentName === "Main Category" ? "#" : parentName}
                       </option>
                     )
                   )}
@@ -581,22 +623,6 @@ export default function CategoryIndex() {
                   </button>
                 </th>
 
-                {/* DESCRIPTION */}
-
-                <th className="px-5 py-4">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleSort("description")
-                    }
-                    className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 hover:text-blue-600 cursor-pointer"
-                  >
-                    Description
-
-                    <SortIcon column="description" />
-                  </button>
-                </th>
-
                 {/* ORDER NO */}
 
                 <th className="px-5 py-4">
@@ -657,7 +683,7 @@ export default function CategoryIndex() {
             <tbody className="divide-y divide-slate-100">
               {loading ? (
                 <tr>
-                  <td colSpan={9} className="px-5 py-12 text-center text-sm text-slate-500">
+                  <td colSpan={8} className="px-5 py-12 text-center text-sm text-slate-500">
                     Loading categories...
                   </td>
                 </tr>
@@ -688,9 +714,6 @@ export default function CategoryIndex() {
                             <p className="font-semibold text-slate-800">
                               {category.name}
                             </p>
-                            <p className="mt-0.5 text-xs text-slate-400">
-                              ID: #{category.id}
-                            </p>
                           </div>
                         </div>
                       </td>
@@ -704,14 +727,7 @@ export default function CategoryIndex() {
 
                       {/* PARENT */}
                       <td className="px-5 py-4 text-sm text-slate-600">
-                        {category.parent}
-                      </td>
-
-                      {/* DESCRIPTION */}
-                      <td className="max-w-xs px-5 py-4">
-                        <p className="truncate text-sm text-slate-500">
-                          {category.description}
-                        </p>
+                        {category.parent === "Main Category" ? "#" : category.parent}
                       </td>
 
                       {/* ORDER NO */}
@@ -778,7 +794,7 @@ export default function CategoryIndex() {
                 })
               ) : (
                 <tr>
-                  <td colSpan={9} className="px-5 py-16 text-center">
+                  <td colSpan={8} className="px-5 py-16 text-center">
                     <div className="mx-auto max-w-sm">
                       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100">
                         <Search className="h-5 w-5 text-slate-400" />
@@ -863,7 +879,7 @@ export default function CategoryIndex() {
                     <div className="flex justify-between gap-4">
                       <span className="text-slate-400">Parent</span>
                       <span className="font-medium text-slate-600">
-                        {category.parent}
+                        {category.parent === "Main Category" ? "#" : category.parent}
                       </span>
                     </div>
 
@@ -872,13 +888,6 @@ export default function CategoryIndex() {
                       <span className="font-medium text-slate-600">
                         {category.createdAt}
                       </span>
-                    </div>
-
-                    <div>
-                      <span className="text-slate-400">Description</span>
-                      <p className="mt-1 text-slate-600">
-                        {category.description}
-                      </p>
                     </div>
                   </div>
 

@@ -34,7 +34,6 @@ export default function ServiceCreate() {
     max_price: "",
     short_description: "",
     description: "",
-    experience: "",
     service_area: "",
     pincode: "",
     status: "Active",
@@ -110,6 +109,7 @@ export default function ServiceCreate() {
       }
       setImageFile(file);
       setImagePreview(URL.createObjectURL(file));
+      setErrors((current) => ({ ...current, image: "" }));
     }
   };
 
@@ -134,6 +134,30 @@ export default function ServiceCreate() {
 
     if (!form.name.trim()) {
       newErrors.name = "Service name is required.";
+    }
+
+    if (!form.short_description.trim()) {
+      newErrors.short_description = "Short description is required.";
+    }
+
+    if (!form.description.trim()) {
+      newErrors.description = "Full description is required.";
+    }
+
+    if (!form.service_area.trim()) {
+      newErrors.service_area = "Service area is required.";
+    }
+
+    if (!form.pincode.trim()) {
+      newErrors.pincode = "Service pincode is required.";
+    }
+
+    if (!form.is_verified) {
+      newErrors.is_verified = "Verification is required.";
+    }
+
+    if (!imageFile) {
+      newErrors.image = "Service image is required.";
     }
 
     if (form.price && isNaN(Number(form.price))) {
@@ -171,7 +195,6 @@ export default function ServiceCreate() {
       if (form.max_price) payload.append("max_price", String(form.max_price));
       if (form.short_description.trim()) payload.append("short_description", form.short_description.trim());
       if (form.description.trim()) payload.append("description", form.description.trim());
-      if (form.experience.trim()) payload.append("experience", form.experience.trim());
       if (form.service_area.trim()) payload.append("service_area", form.service_area.trim());
       if (form.pincode.trim()) payload.append("pincode", form.pincode.trim());
       payload.append("status", form.status === "Active" ? "1" : "0");
@@ -517,17 +540,21 @@ export default function ServiceCreate() {
               htmlFor="short_description"
               className="mb-2 block text-sm font-medium text-slate-700"
             >
-              Short Description
+              Short Description <span className="text-red-500">*</span>
             </label>
 
             <input
               id="short_description"
               type="text"
+              required
               value={form.short_description}
               onChange={(e) => handleChange("short_description", e.target.value)}
               placeholder="A brief summary for listings and cards..."
               className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
             />
+            {errors.short_description && (
+              <p className="mt-1 text-xs text-red-500">{errors.short_description}</p>
+            )}
           </div>
 
           {/* Full Description */}
@@ -536,23 +563,28 @@ export default function ServiceCreate() {
               htmlFor="description"
               className="mb-2 block text-sm font-medium text-slate-700"
             >
-              Full Description
+              Full Description <span className="text-red-500">*</span>
             </label>
 
             <textarea
               id="description"
               rows={4}
+              required
               value={form.description}
               onChange={(e) => handleChange("description", e.target.value)}
               placeholder="Detailed description of what is included, terms, and requirements..."
               className="w-full rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
             />
+            {errors.description && (
+              <p className="mt-1 text-xs text-red-500">{errors.description}</p>
+            )}
           </div>
 
           {/* Image Upload */}
           <div className="md:col-span-2">
             <label className="mb-2 block text-sm font-medium text-slate-700">
-              Service Image <span className="text-xs text-slate-400 font-normal">(JPG, PNG, WebP up to 2MB)</span>
+              Service Image <span className="text-red-500">*</span>{" "}
+              <span className="text-xs text-slate-400 font-normal">(JPG, PNG, WebP up to 2MB)</span>
             </label>
 
             <div className="flex flex-col sm:flex-row items-start gap-4">
@@ -596,44 +628,33 @@ export default function ServiceCreate() {
                 </label>
               </div>
             </div>
+            {errors.image && (
+              <p className="mt-1 text-xs text-red-500">{errors.image}</p>
+            )}
           </div>
 
           {/* Area & Details */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:col-span-2">
-            <div>
-              <label
-                htmlFor="experience"
-                className="mb-2 block text-sm font-medium text-slate-700"
-              >
-                Experience (e.g. 5 Years)
-              </label>
-
-              <input
-                id="experience"
-                type="text"
-                value={form.experience}
-                onChange={(e) => handleChange("experience", e.target.value)}
-                placeholder="e.g. 3+ Years"
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
-              />
-            </div>
-
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:col-span-2">
             <div>
               <label
                 htmlFor="service_area"
                 className="mb-2 block text-sm font-medium text-slate-700"
               >
-                Service Area
+                Service Area <span className="text-red-500">*</span>
               </label>
 
               <input
                 id="service_area"
                 type="text"
+                required
                 value={form.service_area}
                 onChange={(e) => handleChange("service_area", e.target.value)}
                 placeholder="e.g. South Delhi, Western Suburbs"
                 className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
               />
+              {errors.service_area && (
+                <p className="mt-1 text-xs text-red-500">{errors.service_area}</p>
+              )}
             </div>
 
             <div>
@@ -641,17 +662,21 @@ export default function ServiceCreate() {
                 htmlFor="pincode"
                 className="mb-2 block text-sm font-medium text-slate-700"
               >
-                Service Pincode
+                Service Pincode <span className="text-red-500">*</span>
               </label>
 
               <input
                 id="pincode"
                 type="text"
+                required
                 value={form.pincode}
                 onChange={(e) => handleChange("pincode", e.target.value)}
                 placeholder="e.g. 380001, 110001"
                 className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
               />
+              {errors.pincode && (
+                <p className="mt-1 text-xs text-red-500">{errors.pincode}</p>
+              )}
             </div>
           </div>
 
@@ -691,13 +716,14 @@ export default function ServiceCreate() {
 
             <div>
               <label className="mb-2 block text-sm font-medium text-slate-700">
-                Verification
+                Verification <span className="text-red-500">*</span>
               </label>
 
               <div className="flex h-11 items-center">
                 <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
                   <input
                     type="checkbox"
+                    required
                     checked={form.is_verified}
                     onChange={(e) => handleChange("is_verified", e.target.checked)}
                     className="h-4 w-4 rounded text-blue-600 focus:ring-blue-500"
@@ -705,6 +731,9 @@ export default function ServiceCreate() {
                   Verified Service
                 </label>
               </div>
+              {errors.is_verified && (
+                <p className="mt-1 text-xs text-red-500">{errors.is_verified}</p>
+              )}
             </div>
           </div>
         </div>
