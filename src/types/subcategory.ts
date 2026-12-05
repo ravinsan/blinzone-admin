@@ -11,6 +11,7 @@ export interface SubCategory {
   } | null;
   image?: string | null;
   description?: string | null;
+  order_no?: number | null;
   status: "Active" | "Inactive";
   createdAt: string;
   created_at?: string;

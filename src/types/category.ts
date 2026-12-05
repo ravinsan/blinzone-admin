@@ -12,6 +12,7 @@ export interface Category {
   parent_id: number | null;
   image: string | null;
   description: string | null;
+  order_no?: number | null;
   status: number | boolean;
   created_at: string;
   updated_at: string;

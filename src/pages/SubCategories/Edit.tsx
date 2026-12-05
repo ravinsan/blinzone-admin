@@ -25,6 +25,7 @@ export default function SubCategoryEdit() {
   const [form, setForm] = useState({
     parent_id: "",
     name: "",
+    order_no: "",
     description: "",
     status: "Active",
   });
@@ -71,6 +72,10 @@ export default function SubCategoryEdit() {
         setForm({
           parent_id: subCategory.parent_id ? String(subCategory.parent_id) : "",
           name: subCategory.name || "",
+          order_no:
+            subCategory.order_no !== null && subCategory.order_no !== undefined
+              ? String(subCategory.order_no)
+              : "",
           description: subCategory.description || "",
           status: subCategory.status || "Active",
         });
@@ -165,6 +170,9 @@ export default function SubCategoryEdit() {
       const payload = new FormData();
       payload.append("parent_id", String(form.parent_id));
       payload.append("name", form.name.trim());
+      if (form.order_no.trim() !== "") {
+        payload.append("order_no", form.order_no.trim());
+      }
       if (form.description.trim()) {
         payload.append("description", form.description.trim());
       }
@@ -340,6 +348,26 @@ export default function SubCategoryEdit() {
                 <option value="Active">Active</option>
                 <option value="Inactive">Inactive</option>
               </select>
+            </div>
+
+            {/* Order No */}
+            <div>
+              <label
+                htmlFor="order_no"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
+                Order No
+              </label>
+
+              <input
+                id="order_no"
+                type="number"
+                min={0}
+                value={form.order_no}
+                onChange={(e) => handleChange("order_no", e.target.value)}
+                placeholder="e.g. 1"
+                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+              />
             </div>
 
             {/* Description */}

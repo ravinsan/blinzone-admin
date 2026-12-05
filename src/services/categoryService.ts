@@ -9,6 +9,7 @@ export interface CategoryItem {
   parent_id?: number | null;
   image?: string | null;
   description: string;
+  order_no?: number | null;
   status: "Active" | "Inactive";
   createdAt: string;
   raw?: any;
@@ -66,6 +67,10 @@ export const formatCategory = (item: any): CategoryItem => {
     parent_id: item.parent_id ?? null,
     image: resolveImageUrl(item.image),
     description: item.description || "",
+    order_no:
+      item.order_no !== null && item.order_no !== undefined
+        ? Number(item.order_no)
+        : null,
     status: isAct ? "Active" : "Inactive",
     createdAt: created,
     raw: item,

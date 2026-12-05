@@ -23,6 +23,7 @@ export default function SubCategoryCreate() {
   const [form, setForm] = useState({
     parent_id: searchParams.get("parent_id") || "",
     name: "",
+    order_no: "",
     description: "",
     status: "Active",
   });
@@ -133,6 +134,9 @@ export default function SubCategoryCreate() {
       const formData = new FormData();
       formData.append("name", form.name.trim());
       formData.append("parent_id", form.parent_id);
+      if (form.order_no.trim() !== "") {
+        formData.append("order_no", form.order_no.trim());
+      }
       if (form.description.trim()) {
         formData.append("description", form.description.trim());
       }
@@ -271,6 +275,21 @@ export default function SubCategoryCreate() {
               {errors.name && (
                 <p className="mt-1 text-xs text-red-500">{errors.name}</p>
               )}
+            </div>
+
+            {/* Order No */}
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                Order No (Optional)
+              </label>
+              <input
+                type="number"
+                min={0}
+                value={form.order_no}
+                onChange={(e) => handleChange("order_no", e.target.value)}
+                placeholder="e.g. 1"
+                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              />
             </div>
           </div>
 

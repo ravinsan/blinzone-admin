@@ -53,6 +53,10 @@ export const formatSubCategory = (item: any): SubCategory => {
       : null,
     image: resolveImageUrl(item.image),
     description: item.description || null,
+    order_no:
+      item.order_no !== null && item.order_no !== undefined
+        ? Number(item.order_no)
+        : null,
     status: isAct ? "Active" : "Inactive",
     createdAt: created,
     created_at: item.created_at,

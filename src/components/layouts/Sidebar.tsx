@@ -146,6 +146,13 @@ const menuItems: MenuItem[] = [
     path: "/services",
   },
 
+  // ================= SEO PAGES =================
+  {
+    label: "SEO Pages",
+    icon: Globe,
+    path: "/seo-pages",
+  },
+
   // ================= VENDORS =================
   {
     label: "Vendors",
