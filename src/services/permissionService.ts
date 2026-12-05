@@ -1,6 +1,6 @@
 import { api } from "./apiClient";
-import type { ApiResponse } from "../types/api";
-import type { Permission, PermissionFilterParams } from "../types/permission";
+import type { ApiResponse } from "@/types/api";
+import type { Permission, PermissionFilterParams } from "@/types/permission";
 
 export const formatPermission = (item: any): Permission => {
   const isAct =

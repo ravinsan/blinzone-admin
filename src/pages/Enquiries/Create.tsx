@@ -13,10 +13,10 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 
-import { enquiryService } from "../../services/enquiryService";
-import { serviceService } from "../../services/serviceService";
-import { unitService, type UnitItem } from "../../services/unitService";
-import type { Service } from "../../types/service";
+import { enquiryService } from "@/services/enquiryService";
+import { serviceService } from "@/services/serviceService";
+import { unitService, type UnitItem } from "@/services/unitService";
+import type { Service } from "@/types/service";
 
 export default function EnquiryCreate() {
   const navigate = useNavigate();

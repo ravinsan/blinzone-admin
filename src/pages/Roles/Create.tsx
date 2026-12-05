@@ -2,8 +2,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Save, Shield } from "lucide-react";
 import Swal from "sweetalert2";
-import { roleService } from "../../services/roleService";
-import type { Role } from "../../types/role";
+import { roleService } from "@/services/roleService";
+import type { Role } from "@/types/role";
 
 export default function RoleCreate() {
   const navigate = useNavigate();

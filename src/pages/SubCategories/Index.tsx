@@ -14,10 +14,10 @@ import {
   X,
 } from "lucide-react";
 
-import { subCategoryService } from "../../services/subCategoryService";
-import type { SubCategory } from "../../types/subcategory";
-import Pagination from "../../components/ui/pagination";
-import AsyncSelect from "../../components/ui/async-select";
+import { subCategoryService } from "@/services/subCategoryService";
+import type { SubCategory } from "@/types/subcategory";
+import Pagination from "@/components/ui/pagination";
+import AsyncSelect from "@/components/ui/async-select";
 
 export default function SubCategoryIndex() {
   const [searchParams, setSearchParams] = useSearchParams();

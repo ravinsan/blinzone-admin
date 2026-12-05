@@ -1,6 +1,6 @@
 import { api } from "./apiClient";
-import type { ApiResponse, PaginatedData } from "../types/api";
-import type { VendorBankDetail } from "../types/vendor";
+import type { ApiResponse, PaginatedData } from "@/types/api";
+import type { VendorBankDetail } from "@/types/vendor";
 
 const resolveImageUrl = (path?: string | null): string | null => {
   if (!path || typeof path !== "string") return null;

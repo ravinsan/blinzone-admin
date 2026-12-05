@@ -1,6 +1,6 @@
 import { api } from "./apiClient";
-import type { ApiResponse, PaginatedData } from "../types/api";
-import type { SubCategory, SubCategoryFilterParams } from "../types/subcategory";
+import type { ApiResponse, PaginatedData } from "@/types/api";
+import type { SubCategory, SubCategoryFilterParams } from "@/types/subcategory";
 
 const resolveImageUrl = (path?: string | null): string | null => {
   if (!path || typeof path !== "string") return null;
@@ -53,6 +53,10 @@ export const formatSubCategory = (item: any): SubCategory => {
       : null,
     image: resolveImageUrl(item.image),
     description: item.description || null,
+    order_no:
+      item.order_no !== null && item.order_no !== undefined
+        ? Number(item.order_no)
+        : null,
     status: isAct ? "Active" : "Inactive",
     createdAt: created,
     created_at: item.created_at,

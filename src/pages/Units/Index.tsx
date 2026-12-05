@@ -8,9 +8,9 @@ import {
   X,
 } from "lucide-react";
 
-import { unitService } from "../../services/unitService";
-import type { Unit } from "../../types/unit";
-import Pagination from "../../components/ui/pagination";
+import { unitService } from "@/services/unitService";
+import type { Unit } from "@/types/unit";
+import Pagination from "@/components/ui/pagination";
 
 export default function UnitIndex() {
   const [units, setUnits] = useState<Unit[]>([]);

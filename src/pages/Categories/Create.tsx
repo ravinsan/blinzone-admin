@@ -2,7 +2,8 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Save } from "lucide-react";
 import Swal from "sweetalert2";
-import { categoryService } from "../../services/categoryService";
+import { categoryService } from "@/services/categoryService";
+import SlugInput from "@/components/ui/slug-input";
 
 export default function CategoryCreate() {
   const navigate = useNavigate();
@@ -11,6 +12,7 @@ export default function CategoryCreate() {
     name: "",
     slug: "",
     parent: "",
+    order_no: "",
     description: "",
     status: "Active",
   });
@@ -19,14 +21,6 @@ export default function CategoryCreate() {
     Record<string, string>
   >({});
 
-  const generateSlug = (value: string) => {
-    return value
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
-  };
-
   const handleChange = (
     field: string,
     value: string
@@ -34,9 +28,6 @@ export default function CategoryCreate() {
     setForm((current) => ({
       ...current,
       [field]: value,
-      ...(field === "name" && !current.slug
-        ? { slug: generateSlug(value) }
-        : {}),
     }));
 
     setErrors((current) => ({
@@ -73,24 +64,40 @@ export default function CategoryCreate() {
 
     try {
       await categoryService.create({
-        name: form.name,
-        slug: form.slug,
+        name: form.name.trim(),
+        slug: form.slug.trim(),
+        order_no: form.order_no !== "" ? Number(form.order_no) : null,
         description: form.description,
         status: form.status === "Active" ? 1 : 0,
       });
-    } catch (e: any) {
-      console.error(e);
+
+      await Swal.fire({
+        title: "Category Added!",
+        text: "Category has been created successfully.",
+        icon: "success",
+        confirmButtonText: "OK",
+        confirmButtonColor: "#2563eb",
+      });
+
+      navigate("/categories");
+    } catch (error: any) {
+      console.error(error);
+      if (error?.errors) {
+        const flat: Record<string, string> = {};
+        Object.keys(error.errors).forEach((key) => {
+          flat[key] = Array.isArray(error.errors[key])
+            ? error.errors[key][0]
+            : String(error.errors[key]);
+        });
+        setErrors(flat);
+      }
+      Swal.fire({
+        title: "Error",
+        text: error?.message || "Failed to create category.",
+        icon: "error",
+        confirmButtonColor: "#2563eb",
+      });
     }
-
-    await Swal.fire({
-      title: "Category Added!",
-      text: "Category has been created successfully.",
-      icon: "success",
-      confirmButtonText: "OK",
-      confirmButtonColor: "#2563eb",
-    });
-
-    navigate("/categories");
   };
 
   return (
@@ -171,35 +178,17 @@ export default function CategoryCreate() {
           </div>
 
           {/* Slug */}
-          <div>
-            <label
-              htmlFor="slug"
-              className="mb-2 block text-sm font-medium text-slate-700"
-            >
-              Slug <span className="text-red-500">*</span>
-            </label>
-
-            <input
-              id="slug"
-              type="text"
-              value={form.slug}
-              onChange={(event) =>
-                handleChange("slug", event.target.value)
-              }
-              placeholder="ac-repair"
-              className={`h-11 w-full rounded-xl border bg-white px-3 text-sm outline-none transition ${
-                errors.slug
-                  ? "border-red-400 focus:ring-2 focus:ring-red-100"
-                  : "border-slate-200 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
-              }`}
-            />
-
-            {errors.slug && (
-              <p className="mt-1 text-xs text-red-500">
-                {errors.slug}
-              </p>
-            )}
-          </div>
+          <SlugInput
+            id="slug"
+            label="Slug"
+            required
+            sourceValue={form.name}
+            value={form.slug}
+            onChange={(value) => handleChange("slug", value)}
+            placeholder="ac-repair"
+            error={errors.slug}
+            autoGenerate
+          />
 
           {/* Parent */}
           <div>
@@ -253,6 +242,38 @@ export default function CategoryCreate() {
               <option value="Active">Active</option>
               <option value="Inactive">Inactive</option>
             </select>
+          </div>
+
+          {/* Order No */}
+          <div>
+            <label
+              htmlFor="order_no"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
+              Order No
+            </label>
+
+            <input
+              id="order_no"
+              type="number"
+              min={0}
+              value={form.order_no}
+              onChange={(event) =>
+                handleChange("order_no", event.target.value)
+              }
+              placeholder="e.g. 1"
+              className={`h-11 w-full rounded-xl border bg-white px-3 text-sm outline-none transition ${
+                errors.order_no
+                  ? "border-red-400 focus:ring-2 focus:ring-red-100"
+                  : "border-slate-200 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+              }`}
+            />
+
+            {errors.order_no && (
+              <p className="mt-1 text-xs text-red-500">
+                {errors.order_no}
+              </p>
+            )}
           </div>
 
           {/* Description */}

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
-import { categoryService, type CategoryItem } from "../../services/categoryService";
-import Pagination from "../../components/ui/pagination";
+import { categoryService, type CategoryItem } from "@/services/categoryService";
+import Pagination from "@/components/ui/pagination";
 
 import {
   ArrowDown,
@@ -22,6 +22,7 @@ type SortKey =
   | "slug"
   | "parent"
   | "description"
+  | "order_no"
   | "status"
   | "createdAt";
 
@@ -596,6 +597,22 @@ export default function CategoryIndex() {
                   </button>
                 </th>
 
+                {/* ORDER NO */}
+
+                <th className="px-5 py-4">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleSort("order_no")
+                    }
+                    className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 hover:text-blue-600 cursor-pointer"
+                  >
+                    Order No
+
+                    <SortIcon column="order_no" />
+                  </button>
+                </th>
+
                 {/* STATUS */}
 
                 <th className="px-5 py-4">
@@ -640,7 +657,7 @@ export default function CategoryIndex() {
             <tbody className="divide-y divide-slate-100">
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="px-5 py-12 text-center text-sm text-slate-500">
+                  <td colSpan={9} className="px-5 py-12 text-center text-sm text-slate-500">
                     Loading categories...
                   </td>
                 </tr>
@@ -695,6 +712,11 @@ export default function CategoryIndex() {
                         <p className="truncate text-sm text-slate-500">
                           {category.description}
                         </p>
+                      </td>
+
+                      {/* ORDER NO */}
+                      <td className="px-5 py-4 text-sm font-medium text-slate-600">
+                        {category.order_no ?? "-"}
                       </td>
 
                       {/* STATUS */}
@@ -756,7 +778,7 @@ export default function CategoryIndex() {
                 })
               ) : (
                 <tr>
-                  <td colSpan={8} className="px-5 py-16 text-center">
+                  <td colSpan={9} className="px-5 py-16 text-center">
                     <div className="mx-auto max-w-sm">
                       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100">
                         <Search className="h-5 w-5 text-slate-400" />

@@ -11,9 +11,9 @@ import {
   X,
 } from "lucide-react";
 
-import { menuService } from "../../services/menuService";
-import type { Menu } from "../../types/menu";
-import Pagination from "../../components/ui/pagination";
+import { menuService } from "@/services/menuService";
+import type { Menu } from "@/types/menu";
+import Pagination from "@/components/ui/pagination";
 
 export default function MenuIndex() {
   const [menus, setMenus] = useState<Menu[]>([]);

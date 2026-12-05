@@ -1,6 +1,6 @@
 import { api } from "./apiClient";
-import type { ApiResponse, PaginatedData } from "../types/api";
-import type { Slider, SliderFilterParams } from "../types/slider";
+import type { ApiResponse, PaginatedData } from "@/types/api";
+import type { Slider, SliderFilterParams } from "@/types/slider";
 
 const resolveImageUrl = (path?: string | null): string => {
   if (!path || typeof path !== "string") return "";

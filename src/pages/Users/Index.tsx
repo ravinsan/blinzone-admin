@@ -13,11 +13,11 @@ import {
   X,
 } from "lucide-react";
 
-import { userService } from "../../services/userService";
-import { roleService } from "../../services/roleService";
-import type { AdminAccount } from "../../types/user";
-import type { Role } from "../../types/role";
-import Pagination from "../../components/ui/pagination";
+import { userService } from "@/services/userService";
+import { roleService } from "@/services/roleService";
+import type { AdminAccount } from "@/types/user";
+import type { Role } from "@/types/role";
+import Pagination from "@/components/ui/pagination";
 
 export default function UserIndex() {
   const [users, setUsers] = useState<AdminAccount[]>([]);

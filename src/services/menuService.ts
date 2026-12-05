@@ -1,6 +1,6 @@
 import { api } from "./apiClient";
-import type { ApiResponse } from "../types/api";
-import type { Menu, MenuFilterParams } from "../types/menu";
+import type { ApiResponse } from "@/types/api";
+import type { Menu, MenuFilterParams } from "@/types/menu";
 
 export const formatMenu = (item: any): Menu => {
   const isAct =

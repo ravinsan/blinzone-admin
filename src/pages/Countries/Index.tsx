@@ -14,9 +14,9 @@ import {
   X,
 } from "lucide-react";
 
-import { countryService } from "../../services/countryService";
-import type { Country } from "../../types/country";
-import Pagination from "../../components/ui/pagination";
+import { countryService } from "@/services/countryService";
+import type { Country } from "@/types/country";
+import Pagination from "@/components/ui/pagination";
 
 type SortKey = "id" | "name" | "code" | "status" | "createdAt";
 type SortDirection = "asc" | "desc";

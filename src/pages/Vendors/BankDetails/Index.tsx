@@ -12,11 +12,11 @@ import {
   X,
 } from "lucide-react";
 
-import { vendorBankService } from "../../../services/vendorBankService";
-import { vendorService } from "../../../services/vendorService";
-import type { VendorBankDetail, Vendor } from "../../../types/vendor";
-import Pagination from "../../../components/ui/pagination";
-import AsyncSelect from "../../../components/ui/async-select";
+import { vendorBankService } from "@/services/vendorBankService";
+import { vendorService } from "@/services/vendorService";
+import type { VendorBankDetail, Vendor } from "@/types/vendor";
+import Pagination from "@/components/ui/pagination";
+import AsyncSelect from "@/components/ui/async-select";
 
 export default function VendorBankIndex() {
   const [searchParams, setSearchParams] = useSearchParams();

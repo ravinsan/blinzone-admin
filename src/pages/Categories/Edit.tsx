@@ -2,7 +2,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Save } from "lucide-react";
 import Swal from "sweetalert2";
-import { categoryService } from "../../services/categoryService";
+import { categoryService } from "@/services/categoryService";
+import SlugInput from "@/components/ui/slug-input";
 
 export default function CategoryEdit() {
   const navigate = useNavigate();
@@ -12,6 +13,7 @@ export default function CategoryEdit() {
     name: "",
     slug: "",
     parent: "",
+    order_no: "",
     description: "",
     status: "Active",
   });
@@ -29,6 +31,10 @@ export default function CategoryEdit() {
           name: category.name,
           slug: category.slug,
           parent: category.parent,
+          order_no:
+            category.order_no !== null && category.order_no !== undefined
+              ? String(category.order_no)
+              : "",
           description: category.description,
           status: category.status,
         });
@@ -77,28 +83,44 @@ export default function CategoryEdit() {
       return;
     }
 
-    if (id) {
-      try {
-        await categoryService.update(id, {
-          name: form.name,
-          slug: form.slug,
-          description: form.description,
-          status: form.status === "Active" ? 1 : 0,
+    if (!id) return;
+
+    try {
+      await categoryService.update(id, {
+        name: form.name.trim(),
+        slug: form.slug.trim(),
+        order_no: form.order_no !== "" ? Number(form.order_no) : null,
+        description: form.description,
+        status: form.status === "Active" ? 1 : 0,
+      });
+
+      await Swal.fire({
+        title: "Category Updated!",
+        text: "Category has been updated successfully.",
+        icon: "success",
+        confirmButtonText: "OK",
+        confirmButtonColor: "#2563eb",
+      });
+
+      navigate("/categories");
+    } catch (error: any) {
+      console.error(error);
+      if (error?.errors) {
+        const flat: Record<string, string> = {};
+        Object.keys(error.errors).forEach((key) => {
+          flat[key] = Array.isArray(error.errors[key])
+            ? error.errors[key][0]
+            : String(error.errors[key]);
         });
-      } catch (e: any) {
-        console.error(e);
+        setErrors(flat);
       }
+      Swal.fire({
+        title: "Error",
+        text: error?.message || "Failed to update category.",
+        icon: "error",
+        confirmButtonColor: "#2563eb",
+      });
     }
-
-    await Swal.fire({
-      title: "Category Updated!",
-      text: "Category has been updated successfully.",
-      icon: "success",
-      confirmButtonText: "OK",
-      confirmButtonColor: "#2563eb",
-    });
-
-    navigate("/categories");
   };
 
   return (
@@ -178,34 +200,17 @@ export default function CategoryEdit() {
           </div>
 
           {/* Slug */}
-          <div>
-            <label
-              htmlFor="slug"
-              className="mb-2 block text-sm font-medium text-slate-700"
-            >
-              Slug <span className="text-red-500">*</span>
-            </label>
-
-            <input
-              id="slug"
-              type="text"
-              value={form.slug}
-              onChange={(event) =>
-                handleChange("slug", event.target.value)
-              }
-              className={`h-11 w-full rounded-xl border bg-white px-3 text-sm outline-none ${
-                errors.slug
-                  ? "border-red-400"
-                  : "border-slate-200 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
-              }`}
-            />
-
-            {errors.slug && (
-              <p className="mt-1 text-xs text-red-500">
-                {errors.slug}
-              </p>
-            )}
-          </div>
+          <SlugInput
+            id="slug"
+            label="Slug"
+            required
+            sourceValue={form.name}
+            value={form.slug}
+            onChange={(value) => handleChange("slug", value)}
+            placeholder="ac-repair"
+            error={errors.slug}
+            autoGenerate={false}
+          />
 
           {/* Parent */}
           <div>
@@ -259,6 +264,38 @@ export default function CategoryEdit() {
               <option value="Active">Active</option>
               <option value="Inactive">Inactive</option>
             </select>
+          </div>
+
+          {/* Order No */}
+          <div>
+            <label
+              htmlFor="order_no"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
+              Order No
+            </label>
+
+            <input
+              id="order_no"
+              type="number"
+              min={0}
+              value={form.order_no}
+              onChange={(event) =>
+                handleChange("order_no", event.target.value)
+              }
+              placeholder="e.g. 1"
+              className={`h-11 w-full rounded-xl border bg-white px-3 text-sm outline-none ${
+                errors.order_no
+                  ? "border-red-400"
+                  : "border-slate-200 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+              }`}
+            />
+
+            {errors.order_no && (
+              <p className="mt-1 text-xs text-red-500">
+                {errors.order_no}
+              </p>
+            )}
           </div>
 
           {/* Description */}

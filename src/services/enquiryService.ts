@@ -1,6 +1,6 @@
 import { api } from "./apiClient";
-import type { ApiResponse, PaginatedData } from "../types/api";
-import type { Enquiry, EnquiryFilterParams } from "../types/enquiry";
+import type { ApiResponse, PaginatedData } from "@/types/api";
+import type { Enquiry, EnquiryFilterParams } from "@/types/enquiry";
 
 export const formatEnquiry = (item: any): Enquiry => {
   let created = "-";

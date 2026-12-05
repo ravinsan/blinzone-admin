@@ -14,20 +14,22 @@ import {
   X,
 } from "lucide-react";
 
-import { serviceService } from "../../services/serviceService";
-import { categoryService, type CategoryItem } from "../../services/categoryService";
-import type { Service } from "../../types/service";
-import Pagination from "../../components/ui/pagination";
+import { serviceService } from "@/services/serviceService";
+import { categoryService, type CategoryItem } from "@/services/categoryService";
+import type { Service } from "@/types/service";
+import Pagination from "@/components/ui/pagination";
+import AsyncSelect from "@/components/ui/async-select";
 
 export default function ServiceIndex() {
   const [services, setServices] = useState<Service[]>([]);
-  const [categories, setCategories] = useState<CategoryItem[]>([]);
+  const [subcategories, setSubcategories] = useState<CategoryItem[]>([]);
   const [loading, setLoading] = useState(false);
 
   // Filter states
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [categoryId, setCategoryId] = useState("All");
+  const [subcategoryId, setSubcategoryId] = useState("All");
   const [status, setStatus] = useState("All");
   const [showFilters, setShowFilters] = useState(false);
 
@@ -39,13 +41,35 @@ export default function ServiceIndex() {
   const [to, setTo] = useState<number | null>(null);
   const [perPage, setPerPage] = useState(10);
 
-  // Load categories for filter dropdown
+  const loadCategoryOptions = useCallback(
+    async (query: string, pageNum: number) => {
+      const res = await categoryService.getOptions(query, pageNum);
+      return {
+        ...res,
+        options: (res.options || []).filter(
+          (opt) => !opt.data?.parent_id || Number(opt.data.parent_id) === 0
+        ),
+      };
+    },
+    []
+  );
+
+  // Load subcategories when a main category is selected
   useEffect(() => {
+    if (categoryId === "All") {
+      setSubcategories([]);
+      setSubcategoryId("All");
+      return;
+    }
+
     categoryService
-      .getAllList()
-      .then((data) => setCategories(data))
-      .catch((err) => console.error("Failed to load categories:", err));
-  }, []);
+      .getSubCategories(categoryId)
+      .then((data) => setSubcategories(data))
+      .catch((err) => {
+        console.error("Failed to load subcategories:", err);
+        setSubcategories([]);
+      });
+  }, [categoryId]);
 
   // Debounce search input (300ms)
   useEffect(() => {
@@ -63,6 +87,7 @@ export default function ServiceIndex() {
       const res = await serviceService.getAll({
         search: debouncedSearch.trim() || undefined,
         category_id: categoryId !== "All" ? categoryId : undefined,
+        subcategory_id: subcategoryId !== "All" ? subcategoryId : undefined,
         status: status !== "All" ? status : undefined,
         page: currentPage,
       });
@@ -80,7 +105,7 @@ export default function ServiceIndex() {
     } finally {
       setLoading(false);
     }
-  }, [debouncedSearch, categoryId, status, currentPage]);
+  }, [debouncedSearch, categoryId, subcategoryId, status, currentPage]);
 
   useEffect(() => {
     loadServices();
@@ -155,6 +180,7 @@ export default function ServiceIndex() {
   const handleClearFilters = () => {
     setSearch("");
     setCategoryId("All");
+    setSubcategoryId("All");
     setStatus("All");
     setCurrentPage(1);
   };
@@ -221,16 +247,18 @@ export default function ServiceIndex() {
                 type="button"
                 onClick={() => setShowFilters((prev) => !prev)}
                 className={`inline-flex h-11 items-center gap-2 rounded-xl border px-4 text-sm font-medium transition cursor-pointer ${
-                  showFilters || categoryId !== "All" || status !== "All"
+                  showFilters || categoryId !== "All" || subcategoryId !== "All" || status !== "All"
                     ? "border-blue-200 bg-blue-50 text-blue-600"
                     : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                 }`}
               >
                 <Filter className="h-4 w-4" />
                 Filters
-                {(categoryId !== "All" || status !== "All") && (
+                {(categoryId !== "All" || subcategoryId !== "All" || status !== "All") && (
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white">
-                    {(categoryId !== "All" ? 1 : 0) + (status !== "All" ? 1 : 0)}
+                    {(categoryId !== "All" ? 1 : 0) +
+                      (subcategoryId !== "All" ? 1 : 0) +
+                      (status !== "All" ? 1 : 0)}
                   </span>
                 )}
               </button>
@@ -243,26 +271,49 @@ export default function ServiceIndex() {
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex flex-wrap items-center gap-4">
                   {/* Category Filter */}
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 min-w-[230px]">
                     <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                       Category:
                     </span>
-                    <select
+                    <AsyncSelect
                       value={categoryId}
-                      onChange={(e) => {
-                        setCategoryId(e.target.value);
+                      onChange={(val) => {
+                        setCategoryId(val || "All");
+                        setSubcategoryId("All");
                         setCurrentPage(1);
                       }}
-                      className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 cursor-pointer"
-                    >
-                      <option value="All">All Categories</option>
-                      {categories.map((c) => (
-                        <option key={c.id} value={String(c.id)}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
+                      loadOptions={loadCategoryOptions}
+                      allOptionLabel="All Categories"
+                      placeholder="All Categories"
+                      searchPlaceholder="Search category..."
+                      isClearable
+                      triggerClassName="!h-9 !rounded-lg !text-xs"
+                    />
                   </div>
+
+                  {/* Subcategory Filter */}
+                  {categoryId !== "All" && (
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                        Subcategory:
+                      </span>
+                      <select
+                        value={subcategoryId}
+                        onChange={(e) => {
+                          setSubcategoryId(e.target.value);
+                          setCurrentPage(1);
+                        }}
+                        className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 cursor-pointer"
+                      >
+                        <option value="All">All Subcategories</option>
+                        {subcategories.map((sc) => (
+                          <option key={sc.id} value={String(sc.id)}>
+                            {sc.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
 
                   {/* Status Filter */}
                   <div className="flex items-center gap-2">
@@ -291,7 +342,7 @@ export default function ServiceIndex() {
                   </div>
                 </div>
 
-                {(search || categoryId !== "All" || status !== "All") && (
+                {(search || categoryId !== "All" || subcategoryId !== "All" || status !== "All") && (
                   <button
                     type="button"
                     onClick={handleClearFilters}

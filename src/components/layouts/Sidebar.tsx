@@ -94,11 +94,6 @@ const menuItems: MenuItem[] = [
         icon: Truck,
       },
       {
-        label: "Service",
-        path: "/services",
-        icon: Briefcase,
-      },
-      {
         label: "Price",
         path: "/prices",
         icon: DollarSign,
@@ -142,6 +137,20 @@ const menuItems: MenuItem[] = [
         icon: KeyRound,
       },
     ],
+  },
+
+  // ================= SERVICES =================
+  {
+    label: "Services",
+    icon: Briefcase,
+    path: "/services",
+  },
+
+  // ================= SEO PAGES =================
+  {
+    label: "SEO Pages",
+    icon: Globe,
+    path: "/seo-pages",
   },
 
   // ================= VENDORS =================

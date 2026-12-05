@@ -2,9 +2,9 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, FolderTree, KeyRound, Link2, Save } from "lucide-react";
 import Swal from "sweetalert2";
-import { permissionService } from "../../services/permissionService";
-import { menuService } from "../../services/menuService";
-import type { Menu } from "../../types/menu";
+import { permissionService } from "@/services/permissionService";
+import { menuService } from "@/services/menuService";
+import type { Menu } from "@/types/menu";
 
 export default function PermissionCreate() {
   const navigate = useNavigate();

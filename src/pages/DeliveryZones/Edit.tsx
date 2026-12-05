@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, MapPin, Save, Truck } from "lucide-react";
 import Swal from "sweetalert2";
 
-import { deliveryZoneService } from "../../services/deliveryZoneService";
+import { deliveryZoneService } from "@/services/deliveryZoneService";
 
 export default function DeliveryZoneEdit() {
   const navigate = useNavigate();

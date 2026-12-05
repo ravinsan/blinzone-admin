@@ -17,9 +17,9 @@ import {
   X,
 } from "lucide-react";
 
-import { vendorService } from "../../services/vendorService";
-import type { Vendor } from "../../types/vendor";
-import Pagination from "../../components/ui/pagination";
+import { vendorService } from "@/services/vendorService";
+import type { Vendor } from "@/types/vendor";
+import Pagination from "@/components/ui/pagination";
 
 export default function VendorIndex() {
   const [vendors, setVendors] = useState<Vendor[]>([]);
