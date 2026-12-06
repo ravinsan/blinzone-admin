@@ -14,6 +14,13 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 import { authService } from "@/services/authService";
+import type { ApiError } from "@/services/apiClient";
+
+const isApiError = (error: unknown): error is ApiError =>
+  typeof error === "object" &&
+  error !== null &&
+  "message" in error &&
+  typeof error.message === "string";
 
 export default function ChangePassword() {
   const navigate = useNavigate();
@@ -21,8 +28,8 @@ export default function ChangePassword() {
 
   const [form, setForm] = useState({
     current_password: "",
-    password: "",
-    password_confirmation: "",
+    new_password: "",
+    new_password_confirmation: "",
   });
 
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
@@ -40,16 +47,20 @@ export default function ChangePassword() {
   const validate = () => {
     const errs: Record<string, string> = {};
 
-    if (!form.password) {
-      errs.password = "New password is required.";
-    } else if (form.password.length < 6) {
-      errs.password = "New password must be at least 6 characters long.";
+    if (!form.current_password) {
+      errs.current_password = "Current password is required.";
     }
 
-    if (!form.password_confirmation) {
-      errs.password_confirmation = "Please confirm your new password.";
-    } else if (form.password !== form.password_confirmation) {
-      errs.password_confirmation = "Password confirmation does not match.";
+    if (!form.new_password) {
+      errs.new_password = "New password is required.";
+    } else if (form.new_password.length < 6) {
+      errs.new_password = "New password must be at least 6 characters long.";
+    }
+
+    if (!form.new_password_confirmation) {
+      errs.new_password_confirmation = "Please confirm your new password.";
+    } else if (form.new_password !== form.new_password_confirmation) {
+      errs.new_password_confirmation = "Password confirmation does not match.";
     }
 
     setErrors(errs);
@@ -63,9 +74,9 @@ export default function ChangePassword() {
     setSubmitting(true);
     try {
       await authService.updatePassword({
-        current_password: form.current_password || undefined,
-        password: form.password,
-        password_confirmation: form.password_confirmation,
+        current_password: form.current_password,
+        new_password: form.new_password,
+        new_password_confirmation: form.new_password_confirmation,
       });
 
       await Swal.fire({
@@ -77,12 +88,13 @@ export default function ChangePassword() {
 
       setForm({
         current_password: "",
-        password: "",
-        password_confirmation: "",
+        new_password: "",
+        new_password_confirmation: "",
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Change password error:", error);
-      const apiErrors = error?.response?.data?.errors;
+      const apiError = isApiError(error) ? error : null;
+      const apiErrors = apiError?.errors;
       if (apiErrors) {
         const flat: Record<string, string> = {};
         Object.keys(apiErrors).forEach((k) => {
@@ -93,8 +105,8 @@ export default function ChangePassword() {
         Swal.fire({
           title: "Update Failed",
           text:
-            error?.response?.data?.message ||
-            error?.message ||
+            apiError?.message ||
+            (error instanceof Error ? error.message : "") ||
             "Failed to update password. Please check your inputs.",
           icon: "error",
           confirmButtonColor: "#2563eb",
@@ -106,10 +118,12 @@ export default function ChangePassword() {
   };
 
   // Password Strength Indicators
-  const hasMinLength = form.password.length >= 6;
-  const hasNumber = /\d/.test(form.password);
-  const hasSpecial = /[^A-Za-z0-9]/.test(form.password);
-  const matches = Boolean(form.password && form.password === form.password_confirmation);
+  const hasMinLength = form.new_password.length >= 6;
+  const hasNumber = /\d/.test(form.new_password);
+  const hasSpecial = /[^A-Za-z0-9]/.test(form.new_password);
+  const matches = Boolean(
+    form.new_password && form.new_password === form.new_password_confirmation,
+  );
 
   return (
     <div className="space-y-6">
@@ -180,13 +194,13 @@ export default function ChangePassword() {
             </div>
 
             <div className="p-6 space-y-5">
-              {/* Current Password (optional / required if backend requests) */}
+              {/* Current Password */}
               <div>
                 <label
                   htmlFor="current_password"
                   className="mb-1.5 block text-xs font-semibold text-slate-700"
                 >
-                  Current Password
+                  Current Password <span className="text-red-500">*</span>
                 </label>
 
                 <div className="relative">
@@ -194,6 +208,7 @@ export default function ChangePassword() {
                   <input
                     id="current_password"
                     type={showCurrentPassword ? "text" : "password"}
+                    required
                     value={form.current_password}
                     onChange={(e) => handleChange("current_password", e.target.value)}
                     placeholder="Enter current password..."
@@ -224,7 +239,7 @@ export default function ChangePassword() {
               {/* New Password */}
               <div>
                 <label
-                  htmlFor="password"
+                  htmlFor="new_password"
                   className="mb-1.5 block text-xs font-semibold text-slate-700"
                 >
                   New Password <span className="text-red-500">*</span>
@@ -233,13 +248,14 @@ export default function ChangePassword() {
                 <div className="relative">
                   <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <input
-                    id="password"
+                    id="new_password"
                     type={showNewPassword ? "text" : "password"}
-                    value={form.password}
-                    onChange={(e) => handleChange("password", e.target.value)}
+                    required
+                    value={form.new_password}
+                    onChange={(e) => handleChange("new_password", e.target.value)}
                     placeholder="At least 6 characters..."
                     className={`h-11 w-full rounded-xl border bg-white pl-10 pr-10 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 ${
-                      errors.password
+                      errors.new_password
                         ? "border-red-400 ring-2 ring-red-100"
                         : "border-slate-200"
                     }`}
@@ -257,15 +273,15 @@ export default function ChangePassword() {
                   </button>
                 </div>
 
-                {errors.password && (
-                  <p className="mt-1 text-xs text-red-500">{errors.password}</p>
+                {errors.new_password && (
+                  <p className="mt-1 text-xs text-red-500">{errors.new_password}</p>
                 )}
               </div>
 
               {/* Confirm Password */}
               <div>
                 <label
-                  htmlFor="password_confirmation"
+                  htmlFor="new_password_confirmation"
                   className="mb-1.5 block text-xs font-semibold text-slate-700"
                 >
                   Confirm New Password <span className="text-red-500">*</span>
@@ -274,15 +290,16 @@ export default function ChangePassword() {
                 <div className="relative">
                   <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <input
-                    id="password_confirmation"
+                    id="new_password_confirmation"
                     type={showConfirmPassword ? "text" : "password"}
-                    value={form.password_confirmation}
+                    required
+                    value={form.new_password_confirmation}
                     onChange={(e) =>
-                      handleChange("password_confirmation", e.target.value)
+                      handleChange("new_password_confirmation", e.target.value)
                     }
                     placeholder="Re-enter your new password..."
                     className={`h-11 w-full rounded-xl border bg-white pl-10 pr-10 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 ${
-                      errors.password_confirmation
+                      errors.new_password_confirmation
                         ? "border-red-400 ring-2 ring-red-100"
                         : "border-slate-200"
                     }`}
@@ -300,9 +317,9 @@ export default function ChangePassword() {
                   </button>
                 </div>
 
-                {errors.password_confirmation && (
+                {errors.new_password_confirmation && (
                   <p className="mt-1 text-xs text-red-500">
-                    {errors.password_confirmation}
+                    {errors.new_password_confirmation}
                   </p>
                 )}
               </div>
@@ -315,8 +332,8 @@ export default function ChangePassword() {
                 onClick={() =>
                   setForm({
                     current_password: "",
-                    password: "",
-                    password_confirmation: "",
+                    new_password: "",
+                    new_password_confirmation: "",
                   })
                 }
                 className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer"

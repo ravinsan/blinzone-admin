@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import {
@@ -10,8 +10,10 @@ import {
   Lock,
   LogOut,
   Mail,
+  Pencil,
   Phone,
   RefreshCw,
+  Save,
   Shield,
   ShieldCheck,
   User,
@@ -19,21 +21,33 @@ import {
 } from "lucide-react";
 
 import { authService, type AdminUser } from "@/services/authService";
+import type { ApiError } from "@/services/apiClient";
+
+const isApiError = (error: unknown): error is ApiError =>
+  typeof error === "object" &&
+  error !== null &&
+  "message" in error &&
+  typeof error.message === "string";
 
 export default function Profile() {
   const navigate = useNavigate();
   const [profile, setProfile] = useState<AdminUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState({ name: "", mobile: "" });
+
+  const setProfileData = (user: AdminUser) => {
+    setProfile(user);
+    setForm({ name: user.name || "", mobile: user.mobile || "" });
+  };
 
   const fetchProfile = async (isManual = false) => {
-    if (isManual) setRefreshing(true);
-    else setLoading(true);
-
     try {
       const res = await authService.getProfile();
       if (res.status && res.data) {
-        setProfile(res.data);
+        setProfileData(res.data);
         // Sync local storage user
         const storage = localStorage.getItem("admin_token")
           ? localStorage
@@ -42,29 +56,118 @@ export default function Profile() {
       } else {
         // Fallback to locally stored user
         const local = authService.getCurrentUser();
-        if (local) setProfile(local);
+        if (local) setProfileData(local);
       }
-    } catch (err: any) {
-      console.error("Failed to fetch profile:", err);
+    } catch (error: unknown) {
+      console.error("Failed to fetch profile:", error);
       const local = authService.getCurrentUser();
-      if (local) setProfile(local);
+      if (local) setProfileData(local);
       if (isManual) {
+        const apiError = isApiError(error) ? error : null;
         Swal.fire({
           title: "Notice",
-          text: err?.response?.data?.message || "Using cached profile data.",
+          text: apiError?.message || "Using cached profile data.",
           icon: "info",
           confirmButtonColor: "#2563eb",
         });
       }
     } finally {
       setLoading(false);
-      setRefreshing(false);
+      if (isManual) setRefreshing(false);
     }
   };
 
   useEffect(() => {
-    fetchProfile();
+    let active = true;
+
+    authService.getProfile()
+      .then((res) => {
+        if (!active) return;
+        const user = res.status && res.data ? res.data : authService.getCurrentUser();
+        if (user) {
+          setProfile(user);
+          setForm({ name: user.name || "", mobile: user.mobile || "" });
+        }
+        if (res.status && res.data) {
+          const storage = localStorage.getItem("admin_token")
+            ? localStorage
+            : sessionStorage;
+          storage.setItem("admin_user", JSON.stringify(res.data));
+        }
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        console.error("Failed to fetch profile:", error);
+        const local = authService.getCurrentUser();
+        if (local) {
+          setProfile(local);
+          setForm({ name: local.name || "", mobile: local.mobile || "" });
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
+
+  const handleProfileSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSaving(true);
+    try {
+      const response = await authService.updateProfile(form);
+      if (!response.status) {
+        throw new Error(response.message || "Failed to update profile.");
+      }
+      const updatedProfile = response.data || (profile && { ...profile, ...form });
+      if (!updatedProfile) {
+        throw new Error("Updated profile details were not returned.");
+      }
+      setProfileData(updatedProfile);
+
+      const storage = localStorage.getItem("admin_token")
+        ? localStorage
+        : sessionStorage;
+      storage.setItem("admin_user", JSON.stringify(updatedProfile));
+      setEditing(false);
+
+      await Swal.fire({
+        title: "Profile Updated!",
+        text: response.message || "Your profile has been updated successfully.",
+        icon: "success",
+        confirmButtonColor: "#2563eb",
+      });
+    } catch (error: unknown) {
+      console.error("Profile update error:", error);
+      const apiError = isApiError(error) ? error : null;
+      const apiErrors = apiError?.errors;
+      if (apiErrors) {
+        const messages = Object.values(apiErrors)
+          .flat()
+          .filter(Boolean)
+          .join("\n");
+        await Swal.fire({
+          title: "Update Failed",
+          text: messages || apiError?.message || "Failed to update profile.",
+          icon: "error",
+          confirmButtonColor: "#2563eb",
+        });
+      } else {
+        await Swal.fire({
+          title: "Update Failed",
+          text:
+            apiError?.message ||
+            (error instanceof Error ? error.message : "Failed to update profile."),
+          icon: "error",
+          confirmButtonColor: "#2563eb",
+        });
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const handleLogout = async () => {
     const result = await Swal.fire({
@@ -148,15 +251,33 @@ export default function Profile() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => fetchProfile(true)}
-          disabled={refreshing}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
-        >
-          <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin text-blue-600" : ""}`} />
-          {refreshing ? "Syncing..." : "Sync Profile"}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setRefreshing(true);
+              void fetchProfile(true);
+            }}
+            disabled={refreshing}
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
+          >
+            <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin text-blue-600" : ""}`} />
+            {refreshing ? "Syncing..." : "Sync Profile"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (!editing) {
+                setForm({ name: user.name || "", mobile: user.mobile || "" });
+              }
+              setEditing(!editing);
+            }}
+            className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 cursor-pointer"
+          >
+            <Pencil className="h-4 w-4" />
+            {editing ? "Cancel Edit" : "Edit Profile"}
+          </button>
+        </div>
       </div>
 
       {/* Hero Profile Banner */}
@@ -203,6 +324,53 @@ export default function Profile() {
           </div>
         </div>
       </div>
+
+      {editing && (
+        <form
+          onSubmit={handleProfileSubmit}
+          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+        >
+          <h2 className="mb-4 text-lg font-semibold text-slate-800">
+            Update Profile
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="text-sm font-medium text-slate-700">
+              Name
+              <input
+                type="text"
+                required
+                value={form.name}
+                onChange={(event) =>
+                  setForm((current) => ({ ...current, name: event.target.value }))
+                }
+                className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              Mobile
+              <input
+                type="tel"
+                required
+                value={form.mobile}
+                onChange={(event) =>
+                  setForm((current) => ({ ...current, mobile: event.target.value }))
+                }
+                className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+              />
+            </label>
+          </div>
+          <div className="mt-5 flex justify-end">
+            <button
+              type="submit"
+              disabled={saving}
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+            >
+              <Save className="h-4 w-4" />
+              {saving ? "Saving..." : "Save Profile"}
+            </button>
+          </div>
+        </form>
+      )}
 
       {/* Main Details Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

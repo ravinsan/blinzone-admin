@@ -2,17 +2,13 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Swal from "sweetalert2";
 import {
-  Calendar,
   ChevronRight,
   ClipboardList,
   Edit,
-  Mail,
   MapPin,
-  Phone,
   Plus,
   Search,
   Trash2,
-  User,
   Wrench,
   X,
 } from "lucide-react";
@@ -242,7 +238,6 @@ export default function EnquiryIndex() {
                 <th className="px-6 py-4 font-semibold text-slate-700">Customer Info</th>
                 <th className="px-6 py-4 font-semibold text-slate-700">Service Requested</th>
                 <th className="px-6 py-4 font-semibold text-slate-700">Location</th>
-                <th className="px-6 py-4 font-semibold text-slate-700">Preferred Date</th>
                 <th className="px-6 py-4 font-semibold text-slate-700">Status</th>
                 <th className="px-6 py-4 font-semibold text-slate-700">Created Date</th>
                 <th className="px-6 py-4 font-semibold text-right">Actions</th>
@@ -266,9 +261,6 @@ export default function EnquiryIndex() {
                       <div className="h-4 w-28 rounded bg-slate-100" />
                     </td>
                     <td className="px-6 py-4">
-                      <div className="h-4 w-20 rounded bg-slate-100" />
-                    </td>
-                    <td className="px-6 py-4">
                       <div className="h-6 w-20 rounded-full bg-slate-100" />
                     </td>
                     <td className="px-6 py-4">
@@ -281,7 +273,7 @@ export default function EnquiryIndex() {
                 ))
               ) : enquiries.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-6 py-12 text-center">
+                  <td colSpan={7} className="px-6 py-12 text-center">
                     <div className="mx-auto max-w-sm text-center">
                       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
                         <ClipboardList className="h-6 w-6" />
@@ -320,27 +312,20 @@ export default function EnquiryIndex() {
                       </td>
 
                       <td className="px-6 py-4">
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                            <User className="h-4 w-4" />
+                        <div className="space-y-0.5">
+                          <div className="font-semibold text-slate-800">
+                            {enquiry.name}
                           </div>
-                          <div>
-                            <span className="font-semibold text-slate-800">
-                              {enquiry.name}
-                            </span>
-                            <div className="flex items-center gap-2 mt-0.5 text-xs text-slate-500">
-                              <span className="flex items-center gap-1">
-                                <Phone className="h-3 w-3 text-slate-400" />
-                                {enquiry.phone}
-                              </span>
-                              {enquiry.email && (
-                                <span className="flex items-center gap-1">
-                                  <Mail className="h-3 w-3 text-slate-400" />
-                                  {enquiry.email}
-                                </span>
-                              )}
+                          {enquiry.email && (
+                            <div className="text-xs text-slate-500">
+                              {enquiry.email}
                             </div>
-                          </div>
+                          )}
+                          {enquiry.phone && (
+                            <div className="text-xs text-slate-500">
+                              {enquiry.phone}
+                            </div>
+                          )}
                         </div>
                       </td>
 
@@ -358,36 +343,30 @@ export default function EnquiryIndex() {
                             Type: {enquiry.work_type}
                           </p>
                         )}
-                      </td>
-
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-1.5 text-xs text-slate-700">
-                          <MapPin className="h-3.5 w-3.5 text-slate-400 flex-shrink-0" />
-                          <span className="truncate max-w-[160px]" title={`${enquiry.address}, ${enquiry.city}, ${enquiry.state} - ${enquiry.pincode}`}>
-                            {enquiry.city ? `${enquiry.city}, ${enquiry.state}` : enquiry.address}
-                          </span>
-                        </div>
-                        {enquiry.pincode && (
-                          <span className="mt-0.5 inline-block text-[10px] text-slate-400">
-                            Pincode: {enquiry.pincode}
-                          </span>
-                        )}
-                      </td>
-
-                      <td className="px-6 py-4 text-xs text-slate-700">
-                        {enquiry.preferred_date ? (
-                          <div className="flex items-center gap-1.5 text-slate-600">
-                            <Calendar className="h-3.5 w-3.5 text-slate-400" />
-                            <span>{enquiry.preferred_date}</span>
-                          </div>
-                        ) : (
-                          <span className="text-slate-400">-</span>
-                        )}
                         {enquiry.budget_min || enquiry.budget_max ? (
-                          <p className="text-[11px] font-semibold text-emerald-600 mt-0.5">
+                          <p className="mt-1 text-[11px] font-semibold text-emerald-600">
                             ₹{enquiry.budget_min || 0} - ₹{enquiry.budget_max || "Above"}
                           </p>
                         ) : null}
+                      </td>
+
+                      <td className="px-6 py-4">
+                        <div className="flex items-start gap-1.5 text-xs text-slate-700">
+                          <MapPin className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-slate-400" />
+                          <div className="max-w-xs space-y-0.5 whitespace-normal break-words">
+                            {enquiry.address && <div>{enquiry.address}</div>}
+                            {(enquiry.city || enquiry.state) && (
+                              <div>
+                                {[enquiry.city, enquiry.state].filter(Boolean).join(", ")}
+                              </div>
+                            )}
+                            {enquiry.pincode && (
+                              <div className="text-[10px] text-slate-400">
+                                Pincode: {enquiry.pincode}
+                              </div>
+                            )}
+                          </div>
+                        </div>
                       </td>
 
                       <td className="px-6 py-4">

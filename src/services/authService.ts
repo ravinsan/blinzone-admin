@@ -61,13 +61,19 @@ export const authService = {
     return api.get<ApiResponse<AdminUser>>("/profile");
   },
 
+  async updateProfile(data: {
+    name: string;
+    mobile: string;
+  }): Promise<ApiResponse<AdminUser>> {
+    return api.post<ApiResponse<AdminUser>>("/profile", data);
+  },
+
   async updatePassword(data: {
-    current_password?: string;
-    password: string;
-    password_confirmation: string;
-  }): Promise<ApiResponse<any>> {
-    // Tries /update-password as configured in api.php
-    return api.post<ApiResponse<any>>("/update-password", data);
+    current_password: string;
+    new_password: string;
+    new_password_confirmation: string;
+  }): Promise<ApiResponse<unknown>> {
+    return api.post<ApiResponse<unknown>>("/change-password", data);
   },
 
   getToken(): string | null {
