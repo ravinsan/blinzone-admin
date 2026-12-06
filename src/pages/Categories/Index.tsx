@@ -703,13 +703,15 @@ export default function CategoryIndex() {
                       {/* CATEGORY */}
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
-                          {category.image && (
-                            <img
-                              src={category.image}
-                              alt={category.name}
-                              className="h-10 w-10 flex-shrink-0 rounded-xl object-cover border border-slate-200"
-                            />
-                          )}
+                          <img
+                            src={category.image || "/category-placeholder.svg"}
+                            alt={category.name}
+                            onError={(event) => {
+                              event.currentTarget.onerror = null;
+                              event.currentTarget.src = "/category-placeholder.svg";
+                            }}
+                            className="h-10 w-10 flex-shrink-0 rounded-xl object-cover border border-slate-200"
+                          />
                           <div>
                             <p className="font-semibold text-slate-800">
                               {category.name}

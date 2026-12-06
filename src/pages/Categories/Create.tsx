@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, Save } from "lucide-react";
+import { ArrowLeft, Image as ImageIcon, Save, Upload, X } from "lucide-react";
 import Swal from "sweetalert2";
 import {
   categoryService,
@@ -21,10 +21,20 @@ export default function CategoryCreate() {
   });
 
   const [parentCategories, setParentCategories] = useState<ParentCategoryOption[]>([]);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   const [errors, setErrors] = useState<
     Record<string, string>
   >({});
+
+  useEffect(() => {
+    return () => {
+      if (imagePreview?.startsWith("blob:")) {
+        URL.revokeObjectURL(imagePreview);
+      }
+    };
+  }, [imagePreview]);
 
   useEffect(() => {
     categoryService.getParentCategories()
@@ -55,6 +65,38 @@ export default function CategoryCreate() {
     }));
   };
 
+  const handleImageChange = (file: File | null) => {
+    if (!file) {
+      setImageFile(null);
+      setImagePreview(null);
+      return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+      void Swal.fire({
+        title: "Invalid file type",
+        text: "Please select an image file (PNG, JPG, WEBP).",
+        icon: "warning",
+        confirmButtonColor: "#2563eb",
+      });
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      void Swal.fire({
+        title: "File too large",
+        text: "Category image must be less than 2MB.",
+        icon: "warning",
+        confirmButtonColor: "#2563eb",
+      });
+      return;
+    }
+
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
+    setErrors((current) => ({ ...current, image: "" }));
+  };
+
   const validate = () => {
     const newErrors: Record<string, string> = {};
 
@@ -82,14 +124,22 @@ export default function CategoryCreate() {
     }
 
     try {
-      await categoryService.create({
-        name: form.name.trim(),
-        slug: form.slug.trim(),
-        ...(form.parent !== "0" && { parent_id: Number(form.parent) }),
-        order_no: form.order_no !== "" ? Number(form.order_no) : null,
-        description: form.description,
-        status: form.status === "Active" ? 1 : 0,
-      });
+      const payload = new FormData();
+      payload.append("name", form.name.trim());
+      payload.append("slug", form.slug.trim());
+      if (form.parent !== "0") {
+        payload.append("parent_id", form.parent);
+      }
+      if (form.order_no !== "") {
+        payload.append("order_no", form.order_no);
+      }
+      payload.append("description", form.description);
+      payload.append("status", form.status === "Active" ? "1" : "0");
+      if (imageFile) {
+        payload.append("image", imageFile);
+      }
+
+      await categoryService.create(payload);
 
       await Swal.fire({
         title: "Category Added!",
@@ -312,6 +362,46 @@ export default function CategoryCreate() {
               placeholder="Enter category description..."
               className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
             />
+          </div>
+        </div>
+
+        <div className="border-t border-slate-100 px-6 py-5">
+          <div className="mb-4 flex items-center gap-2">
+            <ImageIcon className="h-5 w-5 text-blue-600" />
+            <h3 className="font-semibold text-slate-800">Category Image (Optional)</h3>
+          </div>
+
+          <div className="max-w-md">
+            {imagePreview ? (
+              <div className="relative h-44 w-44 rounded-2xl border border-slate-200 bg-slate-50 p-2">
+                <img
+                  src={imagePreview}
+                  alt="Category preview"
+                  className="h-full w-full rounded-xl object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleImageChange(null)}
+                  className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-red-500 text-white shadow hover:bg-red-600"
+                  aria-label="Remove category image"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <label className="flex h-44 w-44 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/75 p-4 text-center transition hover:border-blue-500 hover:bg-blue-50/30">
+                <Upload className="h-6 w-6 text-blue-600" />
+                <span className="mt-2 text-sm font-semibold text-slate-700">Upload Image</span>
+                <span className="mt-1 text-xs text-slate-500">PNG, JPG, WEBP (Max 2MB)</span>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={(event) => handleImageChange(event.target.files?.[0] || null)}
+                  className="hidden"
+                />
+              </label>
+            )}
+            {errors.image && <p className="mt-2 text-xs text-red-500">{errors.image}</p>}
           </div>
         </div>
 
