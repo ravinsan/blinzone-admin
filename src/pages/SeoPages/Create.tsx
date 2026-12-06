@@ -170,7 +170,7 @@ export default function SeoPageCreate() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm text-slate-500">
-            Home / SEO Pages / Add SEO Page
+            Manage CMS / SEO / Add SEO Page
           </p>
           <h1 className="mt-1 text-2xl font-bold text-slate-800">
             Add SEO Metadata

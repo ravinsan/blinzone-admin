@@ -26,6 +26,7 @@ import {
   UserRound,
   Store,
   CreditCard,
+  FileText,
 } from "lucide-react";
 
 type SidebarProps = {
@@ -139,18 +140,22 @@ const menuItems: MenuItem[] = [
     ],
   },
 
-  // ================= SERVICES =================
+  // ================= MANAGE CMS =================
   {
-    label: "Services",
-    icon: Briefcase,
-    path: "/services",
-  },
-
-  // ================= SEO PAGES =================
-  {
-    label: "SEO Pages",
+    label: "Manage CMS",
     icon: Globe,
-    path: "/seo-pages",
+    children: [
+      {
+        label: "SEO",
+        path: "/seo-pages",
+        icon: Globe,
+      },
+      {
+        label: "Pages",
+        path: "/pages",
+        icon: FileText,
+      },
+    ],
   },
 
   // ================= VENDORS =================
@@ -174,6 +179,13 @@ const menuItems: MenuItem[] = [
         icon: CreditCard,
       },
     ],
+  },
+
+  // ================= SERVICES =================
+  {
+    label: "Services",
+    icon: Briefcase,
+    path: "/services",
   },
 
   // ================= ENQUIRY =================
@@ -579,7 +591,7 @@ export default function Sidebar({
                 Blinzone Admin
               </p>
 
-              <p className="mt-1 text-[11px] text-slate-500">  .m,nmmmxvmmfmfbmfbbmbc.vmmb,vcmbmfbmmbmbmbm,,vbcmbmbcvkbfkljgfktrjhkgkhkghiqsuhshscjsd,
+              <p className="mt-1 text-[11px] text-slate-500">
                 Manage your marketplace easily.
               </p>
             </div>

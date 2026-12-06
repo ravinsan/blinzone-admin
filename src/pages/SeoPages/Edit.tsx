@@ -146,7 +146,7 @@ export default function SeoPageEdit() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm text-slate-500">
-            Home / SEO Pages / Edit SEO Page
+            Manage CMS / SEO / Edit SEO Page
           </p>
           <h1 className="mt-1 text-2xl font-bold text-slate-800">
             Edit SEO Metadata

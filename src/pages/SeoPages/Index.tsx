@@ -126,7 +126,7 @@ export default function SeoPageIndex() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="mb-1 flex items-center gap-2 text-sm text-slate-500">
-            <span>Master</span>
+            <span>Manage CMS</span>
             <ChevronRight className="h-4 w-4" />
             <span className="font-medium text-slate-700">SEO Pages</span>
           </div>

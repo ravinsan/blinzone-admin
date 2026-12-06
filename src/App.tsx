@@ -94,6 +94,11 @@ import SeoPageIndex from "./pages/SeoPages/Index";
 import SeoPageCreate from "./pages/SeoPages/Create";
 import SeoPageEdit from "./pages/SeoPages/Edit";
 
+// CMS Pages
+import PageIndex from "./pages/Pages/Index";
+import PageCreate from "./pages/Pages/Create";
+import PageEdit from "./pages/Pages/Edit";
+
 function PlaceholderPage({ title }: { title: string }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
@@ -609,6 +614,32 @@ export default function App() {
         element={
           <AdminLayout>
             <UserEdit />
+          </AdminLayout>
+        }
+      />
+
+      {/* ================= CMS PAGES ================= */}
+      <Route
+        path="/pages"
+        element={
+          <AdminLayout>
+            <PageIndex />
+          </AdminLayout>
+        }
+      />
+      <Route
+        path="/pages/create"
+        element={
+          <AdminLayout>
+            <PageCreate />
+          </AdminLayout>
+        }
+      />
+      <Route
+        path="/pages/:id/edit"
+        element={
+          <AdminLayout>
+            <PageEdit />
           </AdminLayout>
         }
       />
