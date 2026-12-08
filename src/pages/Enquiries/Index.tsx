@@ -17,7 +17,28 @@ import { enquiryService } from "@/services/enquiryService";
 import type { Enquiry } from "@/types/enquiry";
 import Pagination from "@/components/ui/pagination";
 
-const STATUS_OPTIONS = ["All", "Pending", "In Progress", "Completed", "Cancelled"];
+const STATUS_OPTIONS = [
+  { label: "All", value: "All" },
+  { label: "Pending", value: "0" },
+  { label: "Assigned", value: "1" },
+  { label: "Quotation", value: "2" },
+  { label: "Completed", value: "3" },
+];
+
+const getStatusCode = (status: string | number): string => {
+  const value = String(status ?? "").trim();
+  if (["0", "1", "2", "3"].includes(value)) return value;
+
+  const normalized = value.toLowerCase();
+  if (normalized.includes("assign")) return "1";
+  if (normalized.includes("quotation") || normalized.includes("quote")) return "2";
+  if (normalized.includes("complete") || normalized.includes("resolved")) return "3";
+  return "0";
+};
+
+const getStatusLabel = (status: string | number): string => {
+  return ["Pending", "Assigned", "Quotation", "Completed"][Number(getStatusCode(status))];
+};
 
 export default function EnquiryIndex() {
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
@@ -74,16 +95,44 @@ export default function EnquiryIndex() {
     loadEnquiries();
   }, [loadEnquiries]);
 
-  // Handle Quick Status Change
-  const handleStatusChange = async (enquiry: Enquiry, newStatus: string) => {
+  // Handle Status Change
+  const handleStatusChange = async (enquiry: Enquiry) => {
+    const currentStatusCode = getStatusCode(enquiry.status);
+    const result = await Swal.fire({
+      title: "Change Enquiry Status",
+      text: `Select a new status for ${enquiry.name || "this enquiry"}.`,
+      input: "select",
+      inputOptions: {
+        0: "Pending",
+        1: "Assigned",
+        2: "Quotation",
+        3: "Completed",
+      },
+      inputValue: currentStatusCode,
+      inputLabel: "Status",
+      showCancelButton: true,
+      confirmButtonText: "Submit",
+      cancelButtonText: "Cancel",
+      reverseButtons: true,
+      confirmButtonColor: "#2563eb",
+      cancelButtonColor: "#64748b",
+    });
+
+    if (!result.isConfirmed || result.value === undefined) return;
+
+    const newStatusCode = String(result.value);
+    if (newStatusCode === currentStatusCode) return;
+
     try {
-      await enquiryService.update(enquiry.id, { status: newStatus });
+      await enquiryService.updateStatus(enquiry.id, newStatusCode);
       setEnquiries((prev) =>
-        prev.map((e) => (e.id === enquiry.id ? { ...e, status: newStatus } : e))
+        prev.map((e) =>
+          e.id === enquiry.id ? { ...e, status: newStatusCode } : e
+        )
       );
       Swal.fire({
         title: "Status Updated!",
-        text: `Enquiry status changed to "${newStatus}".`,
+        text: `Enquiry status changed to "${getStatusLabel(newStatusCode)}".`,
         icon: "success",
         timer: 1500,
         showConfirmButton: false,
@@ -136,16 +185,16 @@ export default function EnquiryIndex() {
     }
   };
 
-  const getStatusBadge = (currentStatus: string) => {
-    const s = (currentStatus || "").toLowerCase();
-    if (s.includes("complete") || s.includes("resolved") || s.includes("approved")) {
+  const getStatusBadge = (currentStatus: string | number) => {
+    const code = getStatusCode(currentStatus);
+    if (code === "3") {
       return "bg-emerald-50 text-emerald-700 border-emerald-200";
     }
-    if (s.includes("progress") || s.includes("assigned")) {
+    if (code === "1") {
       return "bg-blue-50 text-blue-700 border-blue-200";
     }
-    if (s.includes("cancel") || s.includes("reject")) {
-      return "bg-red-50 text-red-700 border-red-200";
+    if (code === "2") {
+      return "bg-violet-50 text-violet-700 border-violet-200";
     }
     return "bg-amber-50 text-amber-700 border-amber-200";
   };
@@ -210,19 +259,19 @@ export default function EnquiryIndex() {
             <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-1">
               {STATUS_OPTIONS.map((item) => (
                 <button
-                  key={item}
+                  key={item.value}
                   type="button"
                   onClick={() => {
-                    setStatus(item);
+                    setStatus(item.value);
                     setCurrentPage(1);
                   }}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                    status === item
+                    status === item.value
                       ? "bg-white text-blue-600 shadow-sm"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
-                  {item}
+                  {item.label}
                 </button>
               ))}
             </div>
@@ -370,18 +419,16 @@ export default function EnquiryIndex() {
                       </td>
 
                       <td className="px-6 py-4">
-                        <select
-                          value={enquiry.status || "Pending"}
-                          onChange={(e) => handleStatusChange(enquiry, e.target.value)}
-                          className={`rounded-full border px-2.5 py-1 text-xs font-semibold outline-none cursor-pointer ${getStatusBadge(
+                        <button
+                          type="button"
+                          onClick={() => handleStatusChange(enquiry)}
+                          className={`rounded-full border px-2.5 py-1 text-xs font-semibold outline-none cursor-pointer transition hover:shadow-sm ${getStatusBadge(
                             enquiry.status
                           )}`}
+                          title="Change enquiry status"
                         >
-                          <option value="Pending">Pending</option>
-                          <option value="In Progress">In Progress</option>
-                          <option value="Completed">Completed</option>
-                          <option value="Cancelled">Cancelled</option>
-                        </select>
+                          {getStatusLabel(enquiry.status)}
+                        </button>
                       </td>
 
                       <td className="px-6 py-4 text-xs text-slate-500">

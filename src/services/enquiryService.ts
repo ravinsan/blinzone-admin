@@ -35,7 +35,7 @@ export const formatEnquiry = (item: any): Enquiry => {
     state: item.state || "",
     pincode: item.pincode || "",
     preferred_date: item.preferred_date || null,
-    status: item.status || "Pending",
+    status: String(item.status ?? "0"),
     createdAt: created,
     created_at: item.created_at,
     updated_at: item.updated_at,
@@ -112,6 +112,13 @@ export const enquiryService = {
    */
   async update(id: number | string, data: any): Promise<any> {
     return api.post(`/enquiries/${id}`, data);
+  },
+
+  /**
+   * Change enquiry status
+   */
+  async updateStatus(id: number | string, status: number | string): Promise<any> {
+    return api.get(`/enquiries/status/${id}/${status}`);
   },
 
   /**
