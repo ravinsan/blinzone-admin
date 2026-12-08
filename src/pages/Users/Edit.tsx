@@ -20,6 +20,7 @@ export default function UserEdit() {
     email: "",
     mobile: "",
     password: "",
+    password_confirmation: "",
     role_id: "",
     reporting_head_id: "",
     status: "1",
@@ -53,6 +54,7 @@ export default function UserEdit() {
           email: u.email || "",
           mobile: u.mobile || "",
           password: "",
+          password_confirmation: "",
           role_id: String(u.role_id || ""),
           reporting_head_id: u.reporting_head_id ? String(u.reporting_head_id) : "",
           status: u.status === "Active" ? "1" : "0",
@@ -100,6 +102,13 @@ export default function UserEdit() {
     const errs: Record<string, string> = {};
     if (!form.name.trim()) errs.name = "Full name is required.";
     if (!form.email.trim()) errs.email = "Email address is required.";
+    if (form.password) {
+      if (form.password.length < 8) {
+        errs.password = "Password must be at least 8 characters.";
+      } else if (form.password !== form.password_confirmation) {
+        errs.password_confirmation = "Password confirmation does not match.";
+      }
+    }
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -114,7 +123,10 @@ export default function UserEdit() {
       payload.append("name", form.name.trim());
       payload.append("email", form.email.trim());
       if (form.mobile) payload.append("mobile", form.mobile.trim());
-      if (form.password) payload.append("password", form.password);
+      if (form.password) {
+        payload.append("password", form.password);
+        payload.append("password_confirmation", form.password_confirmation);
+      }
       if (form.role_id) payload.append("role_id", form.role_id);
       if (form.reporting_head_id) {
         payload.append("reporting_head_id", form.reporting_head_id);
@@ -326,9 +338,44 @@ export default function UserEdit() {
                   value={form.password}
                   onChange={(e) => handleChange("password", e.target.value)}
                   placeholder="Enter new password if changing..."
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                  className={`h-11 w-full rounded-xl border bg-white pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 ${
+                    errors.password
+                      ? "border-red-400 ring-2 ring-red-100"
+                      : "border-slate-200"
+                  }`}
                 />
               </div>
+              {errors.password && (
+                <p className="mt-1 text-xs text-red-500">{errors.password}</p>
+              )}
+            </div>
+
+            {/* Confirm Password */}
+            <div>
+              <label
+                htmlFor="password_confirmation"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
+                Confirm Password
+              </label>
+              <div className="relative">
+                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  id="password_confirmation"
+                  type="password"
+                  value={form.password_confirmation}
+                  onChange={(e) => handleChange("password_confirmation", e.target.value)}
+                  placeholder="Confirm the new password..."
+                  className={`h-11 w-full rounded-xl border bg-white pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 ${
+                    errors.password_confirmation
+                      ? "border-red-400 ring-2 ring-red-100"
+                      : "border-slate-200"
+                  }`}
+                />
+              </div>
+              {errors.password_confirmation && (
+                <p className="mt-1 text-xs text-red-500">{errors.password_confirmation}</p>
+              )}
             </div>
 
             {/* Status */}
