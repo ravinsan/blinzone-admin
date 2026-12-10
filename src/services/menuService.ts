@@ -1,6 +1,11 @@
 import { api } from "./apiClient";
 import type { ApiResponse } from "@/types/api";
-import type { Menu, MenuFilterParams } from "@/types/menu";
+import type {
+  Menu,
+  MenuFilterParams,
+  SidebarMenu,
+  SidebarMenuChild,
+} from "@/types/menu";
 
 export const formatMenu = (item: any): Menu => {
   const isAct =
@@ -86,6 +91,31 @@ export const menuService = {
     const res = await api.get<ApiResponse<any[]>>("/menus");
     const list = (res?.data || []).map(formatMenu);
     return list.filter((m) => !m.parent_id || m.parent_id === 0);
+  },
+
+  async getSidebarMenus(): Promise<SidebarMenu[]> {
+    const res = await api.get<ApiResponse<SidebarMenu[]>>("/sidebar-menus");
+    if (!Array.isArray(res?.data)) {
+      throw new Error("Invalid sidebar menu response.");
+    }
+
+    return res.data.map((menu) => ({
+      id: Number(menu.id),
+      name: menu.name,
+      url: menu.url,
+      icon_name: menu.icon_name || null,
+      parent_id: Number(menu.parent_id),
+      sub_menus: Array.isArray(menu.sub_menus)
+        ? menu.sub_menus.map(
+            (subMenu): SidebarMenuChild => ({
+              id: Number(subMenu.id),
+              name: subMenu.name,
+              url: subMenu.url,
+              icon_name: subMenu.icon_name || null,
+            }),
+          )
+        : [],
+    }));
   },
 
   async getById(id: number | string): Promise<Menu | null> {

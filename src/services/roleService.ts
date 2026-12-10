@@ -93,7 +93,21 @@ export const roleService = {
       checkedPermissions = Array.isArray(raw[3]) ? raw[3] : [];
       roleMenus = Array.isArray(raw[4]) ? raw[4].map(Number) : [];
     } else if (raw) {
-      role = formatRole(raw);
+      const roleData = raw.Role || raw.role || raw;
+      role = formatRole(roleData);
+      allRoles = Array.isArray(raw.allRoles) ? raw.allRoles.map(formatRole) : [];
+      allMenus = Array.isArray(raw.allMenus) ? raw.allMenus : [];
+      checkedPermissions = Array.isArray(raw.checked_permissions)
+        ? raw.checked_permissions
+        : Array.isArray(raw.checkedPermissions)
+          ? raw.checkedPermissions
+          : [];
+      const rawRoleMenus = Array.isArray(raw.role_menus)
+        ? raw.role_menus
+        : Array.isArray(raw.roleMenus)
+          ? raw.roleMenus
+          : [];
+      roleMenus = rawRoleMenus.map((menuId: unknown) => Number(menuId));
     }
 
     return { role, allRoles, allMenus, checkedPermissions, roleMenus };

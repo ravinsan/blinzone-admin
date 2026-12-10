@@ -1,33 +1,35 @@
+import { useEffect, useState, type ElementType } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import type { ElementType } from "react";
 
 import {
+  Building2,
+  Briefcase,
   ChevronDown,
   ChevronRight,
+  Circle,
+  ClipboardList,
+  CreditCard,
+  DollarSign,
+  FileText,
+  Globe,
+  Image,
+  KeyRound,
   LayoutDashboard,
+  MapPin,
+  Menu as MenuIcon,
   PanelLeftClose,
   PanelLeftOpen,
+  Ruler,
   Settings,
+  Shield,
+  Store,
   Tag,
+  Truck,
+  UserRound,
   Users,
   Wrench,
-  DollarSign,
-  Ruler,
-  Image,
-  Globe,
-  MapPin,
-  Building2,
-  Truck,
-  Briefcase,
-  Shield,
-  Menu as MenuIcon,
-  KeyRound,
-  ClipboardList,
-  UserRound,
-  Store,
-  CreditCard,
-  FileText,
 } from "lucide-react";
+import { menuService } from "@/services/menuService";
 
 type SidebarProps = {
   collapsed: boolean;
@@ -39,187 +41,46 @@ type SidebarProps = {
 };
 
 type ChildMenuItem = {
+  id: number;
   label: string;
   path: string;
   icon: ElementType;
 };
 
 type MenuItem = {
+  id: number;
   label: string;
   icon: ElementType;
   path?: string;
-  children?: ChildMenuItem[];
+  children: ChildMenuItem[];
 };
 
-const menuItems: MenuItem[] = [
-  // ================= DASHBOARD =================
-  {
-    label: "Dashboard",
-    icon: LayoutDashboard,
-    path: "/dashboard",
-  },
+const iconByName: Record<string, ElementType> = {
+  Building2,
+  Briefcase,
+  ClipboardList,
+  CreditCard,
+  DollarSign,
+  FileText,
+  Globe,
+  Image,
+  KeyRound,
+  LayoutDashboard,
+  MapPin,
+  MenuIcon,
+  Ruler,
+  Settings,
+  Shield,
+  Store,
+  Tag,
+  Truck,
+  UserRound,
+  Users,
+  Wrench,
+};
 
-  // ================= MASTER =================
-  {
-    label: "Master",
-    icon: Wrench,
-    children: [
-      {
-        label: "Category",
-        path: "/categories",
-        icon: Tag,
-      },
-      {
-        label: "Sub Category",
-        path: "/sub-categories",
-        icon: Tag,
-      },
-      {
-        label: "Country",
-        path: "/countries",
-        icon: Globe,
-      },
-      {
-        label: "State",
-        path: "/states",
-        icon: MapPin,
-      },
-      {
-        label: "City",
-        path: "/cities",
-        icon: Building2,
-      },
-      {
-        label: "Delivery Zone",
-        path: "/delivery-zones",
-        icon: Truck,
-      },
-      {
-        label: "Price",
-        path: "/prices",
-        icon: DollarSign,
-      },
-      {
-        label: "Unit",
-        path: "/units",
-        icon: Ruler,
-      },
-      {
-        label: "Sliders",
-        path: "/sliders",
-        icon: Image,
-      },
-    ],
-  },
-
-  // ================= MANAGE USER =================
-  {
-    label: "Manage User",
-    icon: Users,
-    children: [
-      {
-        label: "User",
-        path: "/users",
-        icon: UserRound,
-      },
-      {
-        label: "Roles",
-        path: "/roles",
-        icon: Shield,
-      },
-      {
-        label: "Menus",
-        path: "/menus",
-        icon: MenuIcon,
-      },
-      {
-        label: "Permissions",
-        path: "/permissions",
-        icon: KeyRound,
-      },
-    ],
-  },
-
-  // ================= MANAGE CMS =================
-  {
-    label: "Manage CMS",
-    icon: Globe,
-    children: [
-      {
-        label: "SEO",
-        path: "/seo-pages",
-        icon: Globe,
-      },
-      {
-        label: "Pages",
-        path: "/pages",
-        icon: FileText,
-      },
-    ],
-  },
-
-  // ================= VENDORS =================
-  {
-    label: "Vendors",
-    icon: Store,
-    children: [
-      {
-        label: "All Vendors",
-        path: "/vendors",
-        icon: Users,
-      },
-      {
-        label: "Vendor Addresses",
-        path: "/vendor-addresses",
-        icon: MapPin,
-      },
-      {
-        label: "Bank Details",
-        path: "/vendor-bank",
-        icon: CreditCard,
-      },
-    ],
-  },
-
-  // ================= SERVICES =================
-  {
-    label: "Services",
-    icon: Briefcase,
-    path: "/services",
-  },
-
-  // ================= ENQUIRY =================
-  {
-    label: "Enquiry",
-    icon: ClipboardList,
-    path: "/enquiries",
-  },
-
-  // ================= CUSTOMER =================
-  {
-    label: "Customer",
-    icon: UserRound,
-    path: "/customers",
-  },
-
-  // ================= SETTING =================
-  {
-    label: "Setting",
-    icon: Settings,
-    children: [
-      {
-        label: "My Profile",
-        path: "/settings/profile",
-        icon: UserRound,
-      },
-      {
-        label: "Change Password",
-        path: "/change-password",
-        icon: KeyRound,
-      },
-    ],
-  },
-];
+const getIcon = (name: string | null) =>
+  (name && iconByName[name]) || Circle;
 
 export default function Sidebar({
   collapsed,
@@ -231,6 +92,52 @@ export default function Sidebar({
 }: SidebarProps) {
   const navigate = useNavigate();
   const location = useLocation();
+  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  const [menuLoading, setMenuLoading] = useState(true);
+  const [menuError, setMenuError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    menuService
+      .getSidebarMenus()
+      .then((menus) => {
+        if (!active) return;
+        setMenuItems(
+          menus.map((menu) => ({
+            id: menu.id,
+            label: menu.name,
+            icon: getIcon(menu.icon_name),
+            path:
+              menu.sub_menus.length === 0 && menu.url !== "#"
+                ? menu.url
+                : undefined,
+            children: menu.sub_menus.map((subMenu) => ({
+              id: subMenu.id,
+              label: subMenu.name,
+              path: subMenu.url,
+              icon: getIcon(subMenu.icon_name),
+            })),
+          })),
+        );
+      })
+      .catch((error: unknown) => {
+        console.error("Failed to load sidebar menus:", error);
+        if (!active) return;
+        setMenuError(
+          error instanceof Error
+            ? error.message
+            : "Failed to load navigation menu.",
+        );
+      })
+      .finally(() => {
+        if (active) setMenuLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // ================= NAVIGATE =================
 
@@ -377,6 +284,16 @@ export default function Sidebar({
         ====================================================== */}
         <div className="flex-1 overflow-y-auto overflow-x-visible p-3">
           <nav className="space-y-1">
+            {menuLoading && (
+              <p className="px-3 py-2 text-xs text-slate-400">
+                Loading navigation...
+              </p>
+            )}
+            {menuError && (
+              <p role="alert" className="px-3 py-2 text-xs text-red-600">
+                {menuError}
+              </p>
+            )}
             {menuItems.map((item) => {
               const Icon = item.icon;
 
@@ -394,7 +311,7 @@ export default function Sidebar({
 
               return (
                 <div
-                  key={item.label}
+                  key={item.id}
                   className="relative"
                 >
                   {/* =================================================
@@ -479,7 +396,7 @@ export default function Sidebar({
                             return (
                               <button
                                 type="button"
-                                key={child.path}
+                                key={child.id}
                                 onClick={() =>
                                   handleNavigate(
                                     child.path
@@ -548,7 +465,7 @@ export default function Sidebar({
                             return (
                               <button
                                 type="button"
-                                key={child.path}
+                                key={child.id}
                                 onClick={() =>
                                   handleNavigate(
                                     child.path

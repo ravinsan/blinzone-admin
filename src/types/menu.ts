@@ -24,3 +24,15 @@ export interface MenuFilterParams {
   page?: number;
   per_page?: number;
 }
+
+export interface SidebarMenuChild {
+  id: number;
+  name: string;
+  url: string;
+  icon_name: string | null;
+}
+
+export interface SidebarMenu extends SidebarMenuChild {
+  parent_id: number;
+  sub_menus: SidebarMenuChild[];
+}
