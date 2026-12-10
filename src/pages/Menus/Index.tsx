@@ -222,7 +222,7 @@ export default function MenuIndex() {
                   <option value="0">Main Menus (Parent)</option>
                   {parentMenus.map((p) => (
                     <option key={p.id} value={String(p.id)}>
-                      ↳ Sub of {p.name}
+                      {p.name}
                     </option>
                   ))}
                 </select>
@@ -255,6 +255,7 @@ export default function MenuIndex() {
                 <th className="px-6 py-4">#</th>
                 <th className="px-6 py-4">Menu Name</th>
                 <th className="px-6 py-4">Route / URL</th>
+                <th className="px-6 py-4">Icon Name</th>
                 <th className="px-6 py-4">Parent Menu</th>
                 <th className="px-6 py-4">Order</th>
                 <th className="px-6 py-4">Status</th>
@@ -264,7 +265,7 @@ export default function MenuIndex() {
             <tbody className="divide-y divide-slate-100">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-12 text-center text-slate-400">
+                  <td colSpan={8} className="px-6 py-12 text-center text-slate-400">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <div className="h-6 w-6 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
                       <span>Loading menus...</span>
@@ -273,7 +274,7 @@ export default function MenuIndex() {
                 </tr>
               ) : menus.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-12 text-center text-slate-400">
+                  <td colSpan={8} className="px-6 py-12 text-center text-slate-400">
                     <MenuIcon className="mx-auto h-8 w-8 text-slate-300 mb-2 stroke-[1.5]" />
                     <span>No menus found matching your filters.</span>
                   </td>
@@ -300,6 +301,10 @@ export default function MenuIndex() {
                       <span className="rounded bg-slate-100 px-2 py-0.5 text-slate-700">
                         {item.url}
                       </span>
+                    </td>
+
+                    <td className="px-6 py-4 font-mono text-xs text-slate-600">
+                      {item.icon_name || "-"}
                     </td>
 
                     <td className="px-6 py-4 text-xs">

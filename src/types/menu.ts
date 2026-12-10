@@ -5,6 +5,7 @@ export interface Menu {
   parent_id: number;
   order_id: number;
   icon?: string | null;
+  icon_name?: string | null;
   status: "Active" | "Inactive";
   raw_status?: number | string;
   createdAt: string;

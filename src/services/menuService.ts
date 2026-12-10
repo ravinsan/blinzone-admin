@@ -29,6 +29,7 @@ export const formatMenu = (item: any): Menu => {
     parent_id: item.parent_id !== null && item.parent_id !== undefined ? Number(item.parent_id) : 0,
     order_id: item.order_id !== null && item.order_id !== undefined ? Number(item.order_id) : 0,
     icon: item.icon || null,
+    icon_name: item.icon_name || null,
     status: isAct ? "Active" : "Inactive",
     raw_status: item.status,
     createdAt: created,
@@ -102,6 +103,7 @@ export const menuService = {
     parent_id?: number | string;
     order_id?: number | string;
     icon?: string;
+    icon_name?: string;
     status?: string | number;
   }): Promise<any> {
     return api.post("/menus", data);
@@ -115,6 +117,7 @@ export const menuService = {
       parent_id?: number | string;
       order_id?: number | string;
       icon?: string;
+      icon_name?: string;
       status?: string | number;
     }
   ): Promise<any> {

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, FolderTree, Link2, ListOrdered, Save, Tag } from "lucide-react";
+import { ArrowLeft, Code, Link2, ListOrdered, Save, Tag } from "lucide-react";
 import Swal from "sweetalert2";
 import { menuService } from "@/services/menuService";
 import type { Menu } from "@/types/menu";
@@ -20,6 +20,7 @@ export default function MenuEdit() {
     parent_id: "0",
     order_id: "0",
     icon: "",
+    icon_name: "",
     status: "1",
   });
 
@@ -48,6 +49,7 @@ export default function MenuEdit() {
           parent_id: String(menu.parent_id || 0),
           order_id: String(menu.order_id || 0),
           icon: menu.icon || "",
+          icon_name: menu.icon_name || "",
           status: menu.status === "Active" ? "1" : "0",
         });
       })
@@ -88,6 +90,7 @@ export default function MenuEdit() {
         parent_id: form.parent_id,
         order_id: Number(form.order_id) || 0,
         icon: form.icon.trim() || undefined,
+        icon_name: form.icon_name.trim() || undefined,
         status: form.status,
       });
 
@@ -227,6 +230,27 @@ export default function MenuEdit() {
               )}
             </div>
 
+            {/* Icon Name */}
+            <div>
+              <label
+                htmlFor="icon_name"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
+                Icon Name
+              </label>
+              <div className="relative">
+                <Code className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  id="icon_name"
+                  type="text"
+                  value={form.icon_name}
+                  onChange={(e) => handleChange("icon_name", e.target.value)}
+                  placeholder="e.g. Users, Settings"
+                  className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                />
+              </div>
+            </div>
+
             {/* Parent Menu */}
             <div>
               <label
@@ -242,14 +266,13 @@ export default function MenuEdit() {
                   onChange={(e) => handleChange("parent_id", e.target.value)}
                   className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition hover:border-slate-300 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 cursor-pointer"
                 >
-                  <option value="0">None (Top-Level Main Menu)</option>
+                  <option value="0">----Select Menu----</option>
                   {parentMenus.map((p) => (
                     <option key={p.id} value={String(p.id)}>
-                      ↳ Sub of {p.name}
+                      {p.name}
                     </option>
                   ))}
                 </select>
-                <FolderTree className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               </div>
             </div>
 

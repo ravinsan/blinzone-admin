@@ -125,12 +125,11 @@ export const permissionService = {
 
   async getSubMenusByParent(parentId: number | string): Promise<{ id: number; name: string }[]> {
     if (!parentId) return [];
-    try {
-      const res = await api.post("/menus/sub-menu", { menu_id: parentId });
-      return res?.data?.submenu || [];
-    } catch {
-      return [];
-    }
+    const res = await api.get<
+      ApiResponse<{ id: number; name: string }[] | { submenu?: { id: number; name: string }[] }>
+    >(`/menus/sub-menu/${parentId}`);
+    if (Array.isArray(res?.data)) return res.data;
+    return res?.data?.submenu || [];
   },
 };
 
