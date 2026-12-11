@@ -256,10 +256,6 @@ export default function ServiceCreate() {
           <h1 className="text-2xl font-bold text-slate-800">
             Create New Service
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Add a new service offered by a vendor.
-          </p>
         </div>
 
         <div>
@@ -283,10 +279,6 @@ export default function ServiceCreate() {
           <h2 className="font-semibold text-slate-800">
             Service Information
           </h2>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Enter vendor, category, pricing, and detail descriptions.
-          </p>
         </div>
 
         <div className="grid gap-6 p-6 md:grid-cols-2">

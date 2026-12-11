@@ -107,10 +107,6 @@ export default function MenuCreate() {
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
             Create New Menu
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Add a top-level menu or nested submenu to configure system navigation.
-          </p>
         </div>
 
         <Link
@@ -130,9 +126,6 @@ export default function MenuCreate() {
       >
         <div className="border-b border-slate-100 px-6 py-5">
           <h2 className="font-semibold text-slate-800">Menu Details</h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Specify the name, route, hierarchy level, and sequence order.
-          </p>
         </div>
 
         <div className="grid gap-6 p-6 md:grid-cols-2">

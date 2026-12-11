@@ -173,10 +173,6 @@ export default function UserIndex() {
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
             System Users
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Create and maintain staff profiles, logins, and associated roles.
-          </p>
         </div>
 
         <Link

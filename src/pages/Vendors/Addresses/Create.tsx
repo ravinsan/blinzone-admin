@@ -311,10 +311,6 @@ export default function VendorAddressCreate() {
           <h1 className="text-2xl font-bold text-slate-800">
             Add Vendor Address
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Add a new store branch, address, and legal verification documents.
-          </p>
         </div>
 
         <Link

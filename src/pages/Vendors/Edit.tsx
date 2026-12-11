@@ -220,10 +220,6 @@ export default function VendorEdit() {
           <h1 className="text-2xl font-bold text-slate-800">
             Edit Vendor #{id}
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Update vendor business details, delivery coverage, and logo.
-          </p>
         </div>
 
         <div>
@@ -247,9 +243,6 @@ export default function VendorEdit() {
           <h2 className="font-semibold text-slate-800">
             Vendor Details
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Modify details below and save your changes.
-          </p>
         </div>
 
         {loading ? (

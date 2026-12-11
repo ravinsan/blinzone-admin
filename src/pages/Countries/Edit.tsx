@@ -119,10 +119,6 @@ export default function CountryEdit() {
             <h1 className="text-2xl font-bold text-slate-800">
               Edit Country
             </h1>
-
-            <p className="mt-1 text-sm text-slate-500">
-              Update country information.
-            </p>
           </div>
 
           <Link
@@ -145,10 +141,6 @@ export default function CountryEdit() {
           <h2 className="font-semibold text-slate-800">
             Country Information
           </h2>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Modify the country details below.
-          </p>
         </div>
 
         {loading ? (

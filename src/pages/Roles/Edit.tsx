@@ -345,9 +345,6 @@ export default function RoleEdit() {
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
             Edit Role
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Update role details, role levels, and assigned permissions.
-          </p>
         </div>
 
         <div className="flex items-center gap-3">

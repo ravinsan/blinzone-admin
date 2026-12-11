@@ -197,10 +197,6 @@ export default function SubCategoryCreate() {
           <h1 className="text-2xl font-bold text-slate-800">
             Add New Sub Category
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Create a specialized subcategory nested beneath a parent category.
-          </p>
         </div>
 
         <Link

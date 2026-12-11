@@ -145,7 +145,6 @@ export default function PageForm({
             <span className="font-medium text-slate-700">{isEditing ? "Edit Page" : "Add Page"}</span>
           </div>
           <h1 className="text-2xl font-bold text-slate-800">{isEditing ? "Edit Page" : "Add New Page"}</h1>
-          <p className="mt-1 text-sm text-slate-500">Manage page content and its image.</p>
         </div>
         <Link
           to="/pages"

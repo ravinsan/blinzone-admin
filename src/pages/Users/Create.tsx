@@ -157,10 +157,6 @@ export default function UserCreate() {
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
             Create User
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Register a new system user, assign permissions role, and create login credentials.
-          </p>
         </div>
 
         <Link
@@ -180,9 +176,6 @@ export default function UserCreate() {
       >
         <div className="border-b border-slate-100 px-6 py-5">
           <h2 className="font-semibold text-slate-800">User Information</h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Enter account credentials, contact information, and assigned role.
-          </p>
         </div>
 
         <div className="grid gap-6 p-6 md:grid-cols-2">

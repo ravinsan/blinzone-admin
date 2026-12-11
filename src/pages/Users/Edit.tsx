@@ -185,10 +185,6 @@ export default function UserEdit() {
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
             Edit User
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Modify profile details, role assignment, or reset account password.
-          </p>
         </div>
 
         <Link
@@ -208,9 +204,6 @@ export default function UserEdit() {
       >
         <div className="border-b border-slate-100 px-6 py-5">
           <h2 className="font-semibold text-slate-800">User Information</h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Update account properties. Leave password blank if you do not want to change it.
-          </p>
         </div>
 
         {loading ? (

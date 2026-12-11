@@ -165,10 +165,6 @@ export default function MenuIndex() {
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
             Menu Management
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Define system menu titles, routes, order, and parent-child navigation.
-          </p>
         </div>
 
         <Link

@@ -149,7 +149,6 @@ export default function PageIndex() {
             <span>Manage CMS</span><span>/</span><span className="font-medium text-slate-700">Pages</span>
           </div>
           <h1 className="text-2xl font-bold text-slate-800">Pages</h1>
-          <p className="mt-1 text-sm text-slate-500">Create and manage CMS pages, content, and status.</p>
         </div>
         <Link to="/pages/create" className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700">
           <Plus className="h-4 w-4" /> Add Page

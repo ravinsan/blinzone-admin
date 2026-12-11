@@ -195,10 +195,6 @@ export default function SliderIndex() {
           <h1 className="text-2xl font-bold text-slate-800">
             Sliders & Banners
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Manage home page hero sliders, promotional carousels, and section banners.
-          </p>
         </div>
 
         <Link

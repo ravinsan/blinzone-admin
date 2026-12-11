@@ -172,10 +172,6 @@ export default function VendorAddressIndex() {
           <h1 className="text-2xl font-bold text-slate-800">
             Vendor Addresses
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Manage store branches, legal documents, and delivery zones for vendors.
-          </p>
         </div>
 
         <Link

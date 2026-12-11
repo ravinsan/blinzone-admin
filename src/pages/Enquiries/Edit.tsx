@@ -215,10 +215,6 @@ export default function EnquiryEdit() {
           <h1 className="text-2xl font-bold text-slate-800">
             Edit Enquiry #{id}
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Update customer requirements, status, and service preferences.
-          </p>
         </div>
 
         <div>
@@ -242,9 +238,6 @@ export default function EnquiryEdit() {
           <h2 className="font-semibold text-slate-800">
             Enquiry Details
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Modify details below and save your changes.
-          </p>
         </div>
 
         {loading ? (

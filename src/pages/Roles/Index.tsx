@@ -119,10 +119,6 @@ export default function RoleIndex() {
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
             Role Management
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Define system roles and their assigned access permissions.
-          </p>
         </div>
 
         <Link

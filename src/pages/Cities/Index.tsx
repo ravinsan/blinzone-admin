@@ -332,10 +332,6 @@ export default function CityIndex() {
           <h1 className="text-2xl font-bold text-slate-800">
             All Cities
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Manage cities by country and state.
-          </p>
         </div>
 
         <Link

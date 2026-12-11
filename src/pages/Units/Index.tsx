@@ -80,10 +80,6 @@ export default function UnitIndex() {
           <h1 className="text-2xl font-bold text-slate-800">
             Units of Measurement
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Standard measurement units used across vendor services, pricing, and quantities.
-          </p>
         </div>
 
         <div className="inline-flex items-center gap-2 rounded-xl bg-blue-50 px-4 py-2 text-xs font-semibold text-blue-700 border border-blue-100">

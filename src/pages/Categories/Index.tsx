@@ -356,10 +356,6 @@ export default function CategoryIndex() {
           <h1 className="text-2xl font-bold text-slate-800">
             All Categories
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Manage all service categories from here.
-          </p>
         </div>
 
         <Link

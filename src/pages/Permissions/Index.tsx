@@ -165,10 +165,6 @@ export default function PermissionIndex() {
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
             Permission Management
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Define system capabilities and actions linked to navigation modules.
-          </p>
         </div>
 
         <Link

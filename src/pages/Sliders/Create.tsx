@@ -163,10 +163,6 @@ export default function SliderCreate() {
           <h1 className="text-2xl font-bold text-slate-800">
             Add New Slider
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Upload a banner image and configure its placement on the application.
-          </p>
         </div>
 
         <Link

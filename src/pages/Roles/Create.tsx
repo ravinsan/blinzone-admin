@@ -279,9 +279,6 @@ export default function RoleCreate() {
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
             Create Role
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Create a role and select its reporting levels and permissions.
-          </p>
         </div>
 
         <div className="flex items-center gap-3">

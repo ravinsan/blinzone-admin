@@ -131,10 +131,6 @@ export default function PermissionCreate() {
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
             Create Permission
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Define a capability and associate it with a system menu module.
-          </p>
         </div>
 
         <Link
@@ -154,9 +150,6 @@ export default function PermissionCreate() {
       >
         <div className="border-b border-slate-100 px-6 py-5">
           <h2 className="font-semibold text-slate-800">Permission Details</h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Configure permission name, associated routes, and target menu.
-          </p>
         </div>
 
         <div className="grid gap-6 p-6 md:grid-cols-2">

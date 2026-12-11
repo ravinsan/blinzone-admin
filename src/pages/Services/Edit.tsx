@@ -397,10 +397,6 @@ export default function ServiceEdit() {
           <h1 className="text-2xl font-bold text-slate-800">
             Edit Service #{id}
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Update service details, pricing, and status.
-          </p>
         </div>
 
         <div>
@@ -422,10 +418,6 @@ export default function ServiceEdit() {
       >
         <div className="border-b border-slate-100 px-6 py-5">
           <h2 className="font-semibold text-slate-800">Service Details</h2>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Modify details below and save your changes.
-          </p>
         </div>
 
         {loading ? (

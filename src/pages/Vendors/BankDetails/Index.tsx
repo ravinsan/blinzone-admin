@@ -157,10 +157,6 @@ export default function VendorBankIndex() {
           <h1 className="text-2xl font-bold text-slate-800">
             Vendor Bank Accounts
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Manage payout bank accounts, IFSC codes, and UPI QR codes for vendors.
-          </p>
         </div>
 
         <Link

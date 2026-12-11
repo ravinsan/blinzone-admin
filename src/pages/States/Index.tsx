@@ -311,10 +311,6 @@ export default function StateIndex() {
           <h1 className="text-2xl font-bold text-slate-800">
             All States
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Manage states by country from here.
-          </p>
         </div>
 
         <Link

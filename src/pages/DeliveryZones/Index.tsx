@@ -118,10 +118,6 @@ export default function DeliveryZoneIndex() {
           <h1 className="text-2xl font-bold text-slate-800">
             All Delivery Zones
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Manage serviceable cities and pincodes for deliveries.
-          </p>
         </div>
 
         <Link

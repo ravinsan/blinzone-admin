@@ -167,10 +167,6 @@ export default function PermissionEdit() {
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
             Edit Permission
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Modify capability details and target menu linkages.
-          </p>
         </div>
 
         <Link
@@ -190,9 +186,6 @@ export default function PermissionEdit() {
       >
         <div className="border-b border-slate-100 px-6 py-5">
           <h2 className="font-semibold text-slate-800">Permission Details</h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Update permission credentials and menu association.
-          </p>
         </div>
 
         {loading ? (

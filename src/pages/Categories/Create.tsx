@@ -183,10 +183,6 @@ export default function CategoryCreate() {
             <h1 className="text-2xl font-bold text-slate-800">
               Add Category
             </h1>
-
-            <p className="mt-1 text-sm text-slate-500">
-              Create a new service category.
-            </p>
           </div>
 
           <Link
@@ -209,10 +205,6 @@ export default function CategoryCreate() {
           <h2 className="font-semibold text-slate-800">
             Category Information
           </h2>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Enter the basic information for this category.
-          </p>
         </div>
 
         <div className="grid gap-6 p-6 md:grid-cols-2">

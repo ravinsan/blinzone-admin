@@ -199,10 +199,6 @@ export default function ServiceIndex() {
           <h1 className="text-2xl font-bold text-slate-800">
             All Services
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Manage services offered by vendors across various categories.
-          </p>
         </div>
 
         <Link

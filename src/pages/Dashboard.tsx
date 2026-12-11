@@ -237,10 +237,6 @@ export default function Dashboard() {
             <h2 className="text-lg font-semibold text-slate-800">
               Recent Enquiries
             </h2>
-
-            <p className="mt-1 text-sm text-slate-500">
-              Latest customer enquiries
-            </p>
           </div>
 
           <div className="relative w-full lg:w-72">

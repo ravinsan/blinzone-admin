@@ -140,10 +140,6 @@ export default function MenuEdit() {
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
             Edit Menu
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Update menu configuration, routing, and order.
-          </p>
         </div>
 
         <Link
@@ -163,9 +159,6 @@ export default function MenuEdit() {
       >
         <div className="border-b border-slate-100 px-6 py-5">
           <h2 className="font-semibold text-slate-800">Menu Details</h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Adjust the properties for this menu item.
-          </p>
         </div>
 
         {loading ? (

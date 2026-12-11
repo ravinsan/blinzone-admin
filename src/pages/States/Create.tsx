@@ -139,10 +139,6 @@ export default function StateCreate() {
             <h1 className="text-2xl font-bold text-slate-800">
               Add State
             </h1>
-
-            <p className="mt-1 text-sm text-slate-500">
-              Create a new state record for a country.
-            </p>
           </div>
 
           <Link
@@ -165,10 +161,6 @@ export default function StateCreate() {
           <h2 className="font-semibold text-slate-800">
             State Information
           </h2>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Enter the details for this state.
-          </p>
         </div>
 
         <div className="grid gap-6 p-6 md:grid-cols-2">

@@ -160,10 +160,6 @@ export default function StateEdit() {
             <h1 className="text-2xl font-bold text-slate-800">
               Edit State
             </h1>
-
-            <p className="mt-1 text-sm text-slate-500">
-              Update state information.
-            </p>
           </div>
 
           <Link
@@ -186,10 +182,6 @@ export default function StateEdit() {
           <h2 className="font-semibold text-slate-800">
             State Information
           </h2>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Modify the state details below.
-          </p>
         </div>
 
         {loading ? (

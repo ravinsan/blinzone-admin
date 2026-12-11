@@ -151,9 +151,6 @@ export default function SeoPageEdit() {
           <h1 className="mt-1 text-2xl font-bold text-slate-800">
             Edit SEO Metadata
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Update search engine meta title, keywords, and description.
-          </p>
         </div>
 
         <Link

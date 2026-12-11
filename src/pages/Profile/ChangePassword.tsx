@@ -143,10 +143,6 @@ export default function ChangePassword() {
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
             Change Password
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Update your account password to ensure your account remains safe and secure.
-          </p>
         </div>
 
         <div className="flex items-center gap-3">

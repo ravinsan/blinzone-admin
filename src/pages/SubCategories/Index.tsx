@@ -198,10 +198,6 @@ export default function SubCategoryIndex() {
           <h1 className="text-2xl font-bold text-slate-800">
             Sub Categories
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Manage secondary service groupings nested within main parent categories.
-          </p>
         </div>
 
         <Link

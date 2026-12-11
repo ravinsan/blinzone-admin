@@ -245,10 +245,6 @@ export default function Profile() {
           <h1 className="text-2xl font-bold text-slate-800">
             Account Profile
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Manage your personal profile, account credentials, and active administrative session.
-          </p>
         </div>
 
         <div className="flex flex-wrap gap-2">

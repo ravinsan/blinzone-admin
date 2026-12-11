@@ -226,10 +226,6 @@ export default function SubCategoryEdit() {
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
             Edit Sub Category
           </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Modify subcategory information, parent assignment, and image.
-          </p>
         </div>
 
         <Link
@@ -251,10 +247,6 @@ export default function SubCategoryEdit() {
           <h2 className="font-semibold text-slate-800">
             Sub Category Information
           </h2>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Select parent category and adjust subcategory name, description and status.
-          </p>
         </div>
 
         {loading ? (

@@ -175,9 +175,6 @@ export default function SeoPageCreate() {
           <h1 className="mt-1 text-2xl font-bold text-slate-800">
             Add SEO Metadata
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Configure search engine metadata for an active subcategory, service, or content page.
-          </p>
         </div>
 
         <Link
@@ -198,9 +195,6 @@ export default function SeoPageCreate() {
         >
           <div className="border-b border-slate-100 px-6 py-5">
             <h2 className="font-semibold text-slate-800">SEO Information</h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Select target type and page, then fill in SEO metadata fields.
-            </p>
           </div>
 
           <div className="space-y-5 p-6">
