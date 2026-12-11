@@ -2,6 +2,16 @@ import { api } from "./apiClient";
 import type { ApiResponse } from "@/types/api";
 import type { Role, RoleFilterParams } from "@/types/role";
 
+export const isSuperAdminRole = (role: Role): boolean => {
+  const normalizedName = role.name
+    .toLowerCase()
+    .replace(/[^a-z]/g, "");
+
+  return role.id === 1 ||
+    normalizedName === "superadmin" ||
+    normalizedName === "superadministrator";
+};
+
 export const formatRole = (item: any): Role => {
   const isAct =
     item.status === 1 ||

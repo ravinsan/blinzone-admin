@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Save, Shield } from "lucide-react";
 import Swal from "sweetalert2";
 import { permissionService } from "@/services/permissionService";
-import { roleService } from "@/services/roleService";
+import { isSuperAdminRole, roleService } from "@/services/roleService";
 import type { Permission } from "@/types/permission";
 import type { Role } from "@/types/role";
 
@@ -139,6 +139,16 @@ export default function RoleEdit() {
             title: "Not Found",
             text: "Role details could not be found.",
             icon: "error",
+            confirmButtonColor: "#2563eb",
+          }).then(() => navigate("/roles"));
+          return;
+        }
+
+        if (isSuperAdminRole(roleData.role)) {
+          Swal.fire({
+            title: "Access Restricted",
+            text: "The Super Admin role cannot be edited.",
+            icon: "warning",
             confirmButtonColor: "#2563eb",
           }).then(() => navigate("/roles"));
           return;

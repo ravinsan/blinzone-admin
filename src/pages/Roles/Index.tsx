@@ -10,7 +10,7 @@ import {
   X,
 } from "lucide-react";
 
-import { roleService } from "@/services/roleService";
+import { isSuperAdminRole, roleService } from "@/services/roleService";
 import type { Role } from "@/types/role";
 import Pagination from "@/components/ui/pagination";
 
@@ -252,22 +252,42 @@ export default function RoleIndex() {
 
                     <td className="px-6 py-4 text-right">
                       <div className="flex items-center justify-end gap-2">
-                        <Link
-                          to={`/roles/${item.id}/edit`}
-                          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-blue-600 transition"
-                          title="Edit Role & Permissions"
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Link>
+                        {isSuperAdminRole(item) ? (
+                          <span
+                            className="cursor-not-allowed rounded-lg p-1.5 text-slate-300"
+                            title="Super Admin role cannot be edited"
+                            aria-disabled="true"
+                          >
+                            <Edit className="h-4 w-4" />
+                          </span>
+                        ) : (
+                          <Link
+                            to={`/roles/${item.id}/edit`}
+                            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-blue-600 transition"
+                            title="Edit Role & Permissions"
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Link>
+                        )}
 
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(item)}
-                          className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 transition cursor-pointer"
-                          title="Delete Role"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
+                        {isSuperAdminRole(item) ? (
+                          <span
+                            className="cursor-not-allowed rounded-lg p-1.5 text-slate-300"
+                            title="Super Admin role cannot be deleted"
+                            aria-disabled="true"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(item)}
+                            className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 transition cursor-pointer"
+                            title="Delete Role"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
