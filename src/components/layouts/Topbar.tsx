@@ -7,7 +7,6 @@ import {
   KeyRound,
   LogOut,
   Menu,
-  Search,
   Settings,
   UserRound,
 } from "lucide-react";
@@ -45,17 +44,6 @@ export default function Topbar({
         >
           <Menu className="h-6 w-6" />
         </button>
-
-        {/* Search */}
-        <div className="relative hidden max-w-md flex-1 md:block">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-
-          <input
-            type="text"
-            placeholder="Search..."
-            className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-100"
-          />
-        </div>
 
         <div className="ml-auto flex items-center gap-2">
           {/* Notification */}
