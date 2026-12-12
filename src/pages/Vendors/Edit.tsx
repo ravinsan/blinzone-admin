@@ -14,6 +14,12 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 
+import VendorCategoriesField, {
+  createEmptyVendorCategorySelection,
+  createVendorCategorySelections,
+  getVendorCategoryPayload,
+  type VendorCategorySelection,
+} from "@/components/vendors/VendorCategoriesField";
 import { vendorService } from "@/services/vendorService";
 
 export default function VendorEdit() {
@@ -25,6 +31,7 @@ export default function VendorEdit() {
     owner_name: "",
     phone: "",
     email: "",
+    reference_by: "",
     description: "",
     offers: "",
     total_distance_cover: "",
@@ -37,6 +44,9 @@ export default function VendorEdit() {
   const [existingLogoUrl, setExistingLogoUrl] = useState<string | null>(null);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const [categorySelections, setCategorySelections] = useState<
+    VendorCategorySelection[]
+  >(() => [createEmptyVendorCategorySelection(0)]);
 
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -64,6 +74,7 @@ export default function VendorEdit() {
           owner_name: vendor.owner_name || "",
           phone: vendor.phone || "",
           email: vendor.email || "",
+          reference_by: vendor.reference_by || "",
           description: vendor.description || "",
           offers: vendor.offers || "",
           total_distance_cover: vendor.total_distance_cover !== null && vendor.total_distance_cover !== undefined ? String(vendor.total_distance_cover) : "",
@@ -72,6 +83,9 @@ export default function VendorEdit() {
           delivery_time: vendor.delivery_time || "",
           status: vendor.status || "Active",
         });
+        setCategorySelections(
+          createVendorCategorySelections(vendor.vendor_categories),
+        );
 
         if (vendor.logo) {
           setExistingLogoUrl(vendor.logo);
@@ -132,6 +146,8 @@ export default function VendorEdit() {
 
     if (!form.business_name.trim()) newErrors.business_name = "Business name is required.";
     if (!form.owner_name.trim()) newErrors.owner_name = "Owner name is required.";
+    const categoryPayload = getVendorCategoryPayload(categorySelections);
+    if (categoryPayload.error) newErrors.categories = categoryPayload.error;
 
     return newErrors;
   };
@@ -151,11 +167,13 @@ export default function VendorEdit() {
     setSubmitting(true);
 
     try {
+      const { categories } = getVendorCategoryPayload(categorySelections);
       const payload = new FormData();
       payload.append("business_name", form.business_name.trim());
       payload.append("owner_name", form.owner_name.trim());
       if (form.phone.trim()) payload.append("phone", form.phone.trim());
       if (form.email.trim()) payload.append("email", form.email.trim());
+      payload.append("reference_by", form.reference_by.trim());
       if (form.description.trim()) payload.append("description", form.description.trim());
       if (form.offers.trim()) payload.append("offers", form.offers.trim());
       if (form.total_distance_cover) payload.append("total_distance_cover", String(form.total_distance_cover));
@@ -163,6 +181,7 @@ export default function VendorEdit() {
       if (form.delivery_charge_per_km) payload.append("delivery_charge_per_km", String(form.delivery_charge_per_km));
       if (form.delivery_time.trim()) payload.append("delivery_time", form.delivery_time.trim());
       payload.append("status", form.status === "Active" ? "1" : "0");
+      payload.append("categories", JSON.stringify(categories));
 
       if (logoFile) {
         payload.append("logo", logoFile);
@@ -353,6 +372,35 @@ export default function VendorEdit() {
                   className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
                 />
               </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="reference_by"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
+                Reference By
+              </label>
+              <input
+                id="reference_by"
+                type="text"
+                value={form.reference_by}
+                onChange={(e) => handleChange("reference_by", e.target.value)}
+                placeholder="e.g. Referral name"
+                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <VendorCategoriesField
+                selections={categorySelections}
+                onChange={(selections) => {
+                  setCategorySelections(selections);
+                  setErrors((current) => ({ ...current, categories: "" }));
+                }}
+                disabled={submitting}
+                error={errors.categories}
+              />
             </div>
 
             {/* Logo Upload */}

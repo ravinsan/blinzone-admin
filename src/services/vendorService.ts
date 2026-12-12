@@ -48,6 +48,7 @@ export const formatVendor = (item: any): Vendor => {
     owner_name: item.owner_name || "",
     phone: item.phone || "",
     email: item.email || "",
+    reference_by: item.reference_by || null,
     logo: resolveImageUrl(item.logo),
     description: item.description || null,
     offers: item.offers || null,
@@ -59,6 +60,30 @@ export const formatVendor = (item: any): Vendor => {
     createdAt: created,
     created_at: item.created_at,
     updated_at: item.updated_at,
+    vendor_categories: Array.isArray(item.vendor_categories)
+      ? item.vendor_categories.map((assignment: any) => ({
+          category_id: Number(assignment.category_id),
+          subcategory_id:
+            assignment.subcategory_id === null ||
+            assignment.subcategory_id === undefined
+              ? null
+              : Number(assignment.subcategory_id),
+          category: assignment.category
+            ? {
+                id: Number(assignment.category.id),
+                name: assignment.category.name || "",
+                slug: assignment.category.slug || "",
+              }
+            : null,
+          subcategory: assignment.subcategory
+            ? {
+                id: Number(assignment.subcategory.id),
+                name: assignment.subcategory.name || "",
+                slug: assignment.subcategory.slug || "",
+              }
+            : null,
+        }))
+      : [],
     addresses: item.addresses || [],
     bankDetails: item.bankDetails || [],
     raw: item,

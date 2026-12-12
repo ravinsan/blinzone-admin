@@ -90,17 +90,17 @@ function StatCard({
   iconClass,
 }: StatCardProps) {
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/50 transition duration-200 hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg hover:shadow-blue-900/10">
+    <div className="relative overflow-hidden rounded-2xl border border-blue-100 bg-white p-5 shadow-sm shadow-blue-900/5 transition duration-200 hover:-translate-y-1 hover:border-blue-300 hover:shadow-lg hover:shadow-blue-900/10">
       <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-800 via-blue-600 to-blue-400" />
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm font-medium text-slate-500">{title}</p>
+          <p className="text-sm font-medium text-blue-700/80">{title}</p>
 
-          <h3 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
+          <h3 className="mt-3 text-3xl font-bold tracking-tight text-blue-950">
             {value}
           </h3>
 
-          <p className="mt-1.5 text-xs text-slate-500">{description}</p>
+          <p className="mt-1.5 text-xs text-blue-600/75">{description}</p>
         </div>
 
         <div
@@ -167,7 +167,7 @@ export default function Dashboard() {
   }, [enquiries, search]);
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-7 rounded-3xl bg-gradient-to-br from-blue-50/70 via-white to-white p-3 sm:p-5">
       <section className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-blue-950 via-blue-900 to-blue-700 px-6 py-7 shadow-xl shadow-blue-900/10 sm:px-8 sm:py-9">
         <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 hidden w-1/2 overflow-hidden sm:block">
           <div className="absolute -right-16 -top-36 size-80 rounded-full border-[30px] border-white/5" />
@@ -247,31 +247,31 @@ export default function Dashboard() {
       </div>
 
       {/* Recent Enquiries */}
-      <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm shadow-slate-200/50">
-        <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+      <div className="overflow-hidden rounded-3xl border border-blue-100 bg-white shadow-sm shadow-blue-900/5">
+        <div className="flex flex-col gap-4 border-b border-blue-100 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-700">
               <ClipboardList className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-slate-900">
+              <h2 className="text-lg font-bold text-blue-950">
                 Recent Enquiries
               </h2>
-              <p className="mt-0.5 text-sm text-slate-500">
+              <p className="mt-0.5 text-sm text-blue-700/70">
                 The latest requests from your customers
               </p>
             </div>
           </div>
 
           <div className="relative w-full lg:w-72">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-400" />
 
             <input
               type="text"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search enquiries..."
-              className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm outline-none transition focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-100"
+              className="h-11 w-full rounded-xl border border-blue-200 bg-white pl-9 pr-3 text-sm text-blue-950 outline-none transition placeholder:text-blue-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
             />
           </div>
         </div>
@@ -280,32 +280,32 @@ export default function Dashboard() {
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[800px]">
             <thead>
-              <tr className="border-b border-slate-100 bg-slate-50">
-                <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <tr className="border-b border-blue-100 bg-blue-50/80">
+                <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wide text-blue-800">
                   Enquiry
                 </th>
 
-                <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wide text-blue-800">
                   Customer
                 </th>
 
-                <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wide text-blue-800">
                   Service
                 </th>
 
-                <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wide text-blue-800">
                   Location
                 </th>
 
-                <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wide text-blue-800">
                   Status
                 </th>
 
-                <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wide text-blue-800">
                   Date
                 </th>
 
-                <th className="px-6 py-4 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <th className="px-6 py-4 text-right text-xs font-semibold uppercase tracking-wide text-blue-800">
                   Action
                 </th>
               </tr>
@@ -316,7 +316,7 @@ export default function Dashboard() {
                 filteredEnquiries.map((item) => (
                   <tr
                     key={item.id}
-                    className="border-b border-slate-100 transition hover:bg-slate-50"
+                    className="border-b border-blue-100 transition hover:bg-blue-50/50"
                   >
                     <td className="px-6 py-4">
                       <span className="font-semibold text-blue-600">
@@ -325,17 +325,17 @@ export default function Dashboard() {
                     </td>
 
                     <td className="px-6 py-4">
-                      <span className="font-medium text-slate-700">
+                      <span className="font-medium text-blue-950">
                         {item.customer}
                       </span>
                     </td>
 
                     <td className="px-6 py-4">
-                      <span className="text-slate-600">{item.service}</span>
+                      <span className="text-blue-700/80">{item.service}</span>
                     </td>
 
                     <td className="px-6 py-4">
-                      <div className="flex items-center gap-1.5 text-slate-500">
+                      <div className="flex items-center gap-1.5 text-blue-700/70">
                         <MapPin className="h-4 w-4" />
                         {item.location}
                       </div>
@@ -349,14 +349,14 @@ export default function Dashboard() {
                       </span>
                     </td>
 
-                    <td className="px-6 py-4 text-sm text-slate-500">
+                    <td className="px-6 py-4 text-sm text-blue-700/70">
                       {item.date}
                     </td>
 
                     <td className="px-6 py-4 text-right">
                       <button
                         type="button"
-                        className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-blue-600 transition hover:bg-blue-50"
+                        className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-blue-700 transition hover:bg-blue-50"
                       >
                         View
                         <ArrowUpRight className="h-4 w-4" />
@@ -368,7 +368,7 @@ export default function Dashboard() {
                 <tr>
                   <td
                     colSpan={7}
-                    className="px-6 py-10 text-center text-sm text-slate-500"
+                    className="px-6 py-10 text-center text-sm text-blue-700/70"
                   >
                     No enquiries found.
                   </td>
@@ -384,7 +384,7 @@ export default function Dashboard() {
             filteredEnquiries.map((item) => (
               <div
                 key={item.id}
-                className="rounded-xl border border-slate-200 p-4"
+                className="rounded-xl border border-blue-100 bg-white p-4"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -392,7 +392,7 @@ export default function Dashboard() {
                       {item.enquiryNo}
                     </p>
 
-                    <p className="mt-1 font-semibold text-slate-700">
+                    <p className="mt-1 font-semibold text-blue-950">
                       {item.customer}
                     </p>
                   </div>
@@ -405,18 +405,18 @@ export default function Dashboard() {
                 </div>
 
                 <div className="mt-4 space-y-2 text-sm">
-                  <div className="flex items-center gap-2 text-slate-600">
-                    <Wrench className="h-4 w-4 text-slate-400" />
+                  <div className="flex items-center gap-2 text-blue-700/80">
+                    <Wrench className="h-4 w-4 text-blue-500" />
                     {item.service}
                   </div>
 
-                  <div className="flex items-center gap-2 text-slate-600">
-                    <MapPin className="h-4 w-4 text-slate-400" />
+                  <div className="flex items-center gap-2 text-blue-700/80">
+                    <MapPin className="h-4 w-4 text-blue-500" />
                     {item.location}
                   </div>
 
-                  <div className="flex items-center gap-2 text-slate-500">
-                    <FileText className="h-4 w-4 text-slate-400" />
+                  <div className="flex items-center gap-2 text-blue-700/70">
+                    <FileText className="h-4 w-4 text-blue-500" />
                     {item.date}
                   </div>
                 </div>
@@ -431,7 +431,7 @@ export default function Dashboard() {
               </div>
             ))
           ) : (
-            <div className="py-8 text-center text-sm text-slate-500">
+            <div className="py-8 text-center text-sm text-blue-700/70">
               No enquiries found.
             </div>
           )}

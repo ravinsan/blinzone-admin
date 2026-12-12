@@ -287,7 +287,7 @@ export default function VendorAddressIndex() {
               <tr>
                 <th className="px-6 py-4 font-semibold text-center w-16">S.N.</th>
                 <th className="px-6 py-4 font-semibold text-slate-700">Address Details</th>
-                <th className="px-6 py-4 font-semibold text-slate-700">Location / Zone</th>
+                <th className="px-6 py-4 font-semibold text-slate-700">Location / Pincode</th>
                 <th className="px-6 py-4 font-semibold text-slate-700">Tax & Legal</th>
                 <th className="px-6 py-4 font-semibold text-slate-700">Contact Info</th>
                 <th className="px-6 py-4 font-semibold text-slate-700">Status</th>
@@ -405,9 +405,9 @@ export default function VendorAddressIndex() {
                         <span className="text-slate-400 block">
                           {addr.country?.name || "-"}
                         </span>
-                        {addr.deliveryZone && (
-                          <span className="mt-1 inline-block rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 border border-emerald-100">
-                            Pin: {addr.deliveryZone.pincode}
+                        {(addr.pincode || addr.deliveryZone?.pincode) && (
+                          <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-blue-100 bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
+                            Pincode: {addr.pincode || addr.deliveryZone?.pincode}
                           </span>
                         )}
                       </td>

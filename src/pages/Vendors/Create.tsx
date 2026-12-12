@@ -14,6 +14,11 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 
+import VendorCategoriesField, {
+  createEmptyVendorCategorySelection,
+  getVendorCategoryPayload,
+  type VendorCategorySelection,
+} from "@/components/vendors/VendorCategoriesField";
 import { vendorService } from "@/services/vendorService";
 
 export default function VendorCreate() {
@@ -24,6 +29,7 @@ export default function VendorCreate() {
     owner_name: "",
     phone: "",
     email: "",
+    reference_by: "",
     description: "",
     offers: "",
     total_distance_cover: "",
@@ -35,6 +41,9 @@ export default function VendorCreate() {
 
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const [categorySelections, setCategorySelections] = useState<
+    VendorCategorySelection[]
+  >(() => [createEmptyVendorCategorySelection(0)]);
 
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -83,6 +92,8 @@ export default function VendorCreate() {
     if (!form.owner_name.trim()) newErrors.owner_name = "Owner name is required.";
     if (!form.phone.trim()) newErrors.phone = "Phone number is required.";
     if (!form.email.trim()) newErrors.email = "Email address is required.";
+    const categoryPayload = getVendorCategoryPayload(categorySelections);
+    if (categoryPayload.error) newErrors.categories = categoryPayload.error;
 
     return newErrors;
   };
@@ -100,11 +111,13 @@ export default function VendorCreate() {
     setSubmitting(true);
 
     try {
+      const { categories } = getVendorCategoryPayload(categorySelections);
       const payload = new FormData();
       payload.append("business_name", form.business_name.trim());
       payload.append("owner_name", form.owner_name.trim());
       payload.append("phone", form.phone.trim());
       payload.append("email", form.email.trim());
+      payload.append("reference_by", form.reference_by.trim());
       if (form.description.trim()) payload.append("description", form.description.trim());
       if (form.offers.trim()) payload.append("offers", form.offers.trim());
       if (form.total_distance_cover) payload.append("total_distance_cover", String(form.total_distance_cover));
@@ -112,6 +125,7 @@ export default function VendorCreate() {
       if (form.delivery_charge_per_km) payload.append("delivery_charge_per_km", String(form.delivery_charge_per_km));
       if (form.delivery_time.trim()) payload.append("delivery_time", form.delivery_time.trim());
       payload.append("status", form.status === "Active" ? "1" : "0");
+      payload.append("categories", JSON.stringify(categories));
 
       if (logoFile) {
         payload.append("logo", logoFile);
@@ -313,6 +327,35 @@ export default function VendorCreate() {
                 {errors.email}
               </p>
             )}
+          </div>
+
+          <div>
+            <label
+              htmlFor="reference_by"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
+              Reference By
+            </label>
+            <input
+              id="reference_by"
+              type="text"
+              value={form.reference_by}
+              onChange={(e) => handleChange("reference_by", e.target.value)}
+              placeholder="e.g. Referral name"
+              className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+
+          <div className="md:col-span-2">
+            <VendorCategoriesField
+              selections={categorySelections}
+              onChange={(selections) => {
+                setCategorySelections(selections);
+                setErrors((current) => ({ ...current, categories: "" }));
+              }}
+              disabled={submitting}
+              error={errors.categories}
+            />
           </div>
 
           {/* Logo Upload */}

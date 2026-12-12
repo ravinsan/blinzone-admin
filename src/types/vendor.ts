@@ -5,6 +5,7 @@ export interface Vendor {
   owner_name: string;
   phone: string;
   email: string;
+  reference_by?: string | null;
   logo?: string | null;
   description?: string | null;
   offers?: string | null;
@@ -16,9 +17,25 @@ export interface Vendor {
   createdAt: string;
   created_at?: string;
   updated_at?: string;
+  vendor_categories?: VendorCategoryAssignment[];
   addresses?: VendorAddress[];
   bankDetails?: VendorBankDetail[];
   raw?: any;
+}
+
+export interface VendorCategoryAssignment {
+  category_id: number;
+  subcategory_id: number | null;
+  category?: {
+    id: number;
+    name: string;
+    slug?: string;
+  } | null;
+  subcategory?: {
+    id: number;
+    name: string;
+    slug?: string;
+  } | null;
 }
 
 export interface VendorFilterParams {
@@ -39,7 +56,8 @@ export interface VendorAddress {
   country_id: number;
   state_id: number;
   city_id: number;
-  delivery_zone_id: number;
+  pincode?: string | number | null;
+  delivery_zone_id?: number | null;
   gst_number?: string | null;
   pan_number: string;
   alternate_phone?: string | null;

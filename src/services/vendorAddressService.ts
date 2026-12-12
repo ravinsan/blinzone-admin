@@ -48,7 +48,11 @@ export const formatVendorAddress = (item: any): VendorAddress => {
     country_id: Number(item.country_id),
     state_id: Number(item.state_id),
     city_id: Number(item.city_id),
-    delivery_zone_id: Number(item.delivery_zone_id),
+    pincode: item.pincode ?? null,
+    delivery_zone_id:
+      item.delivery_zone_id === null || item.delivery_zone_id === undefined
+        ? null
+        : Number(item.delivery_zone_id),
     gst_number: item.gst_number || null,
     pan_number: item.pan_number || "",
     alternate_phone: item.alternate_phone || null,

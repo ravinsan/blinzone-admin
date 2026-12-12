@@ -12,7 +12,6 @@ import {
   Plus,
   Search,
   Trash2,
-  Truck,
   Users,
   X,
 } from "lucide-react";
@@ -225,7 +224,8 @@ export default function VendorIndex() {
                 <th className="px-6 py-4 font-semibold text-center w-16">S.N.</th>
                 <th className="px-6 py-4 font-semibold text-slate-700">Vendor / Store</th>
                 <th className="px-6 py-4 font-semibold text-slate-700">Contact Details</th>
-                <th className="px-6 py-4 font-semibold text-slate-700">Delivery Coverage</th>
+                <th className="px-6 py-4 font-semibold text-slate-700">Reference By</th>
+                <th className="px-6 py-4 font-semibold text-slate-700">Categories & Subcategories</th>
                 <th className="px-6 py-4 font-semibold text-slate-700">Status</th>
                 <th className="px-6 py-4 font-semibold text-slate-700">Created Date</th>
                 <th className="px-6 py-4 font-semibold text-right">Actions</th>
@@ -249,6 +249,9 @@ export default function VendorIndex() {
                       <div className="h-4 w-28 rounded bg-slate-100" />
                     </td>
                     <td className="px-6 py-4">
+                      <div className="h-4 w-28 rounded bg-slate-100" />
+                    </td>
+                    <td className="px-6 py-4">
                       <div className="h-6 w-16 rounded-full bg-slate-100" />
                     </td>
                     <td className="px-6 py-4">
@@ -261,7 +264,7 @@ export default function VendorIndex() {
                 ))
               ) : vendors.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-12 text-center">
+                  <td colSpan={8} className="px-6 py-12 text-center">
                     <div className="mx-auto max-w-sm text-center">
                       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
                         <Users className="h-6 w-6" />
@@ -290,6 +293,30 @@ export default function VendorIndex() {
                 vendors.map((vendor, index) => {
                   const serialNumber = (currentPage - 1) * perPage + index + 1;
                   const isActive = vendor.status === "Active";
+                  const categoryGroups = new Map<
+                    string,
+                    { name: string; subcategories: string[] }
+                  >();
+                  (vendor.vendor_categories || []).forEach((assignment) => {
+                    const categoryKey = String(
+                      assignment.category_id ??
+                        assignment.category?.id ??
+                        assignment.category?.name ??
+                        "unknown",
+                    );
+                    const group = categoryGroups.get(categoryKey) || {
+                      name: assignment.category?.name || "Unknown category",
+                      subcategories: [],
+                    };
+                    const subcategoryName = assignment.subcategory?.name;
+                    if (
+                      subcategoryName &&
+                      !group.subcategories.includes(subcategoryName)
+                    ) {
+                      group.subcategories.push(subcategoryName);
+                    }
+                    categoryGroups.set(categoryKey, group);
+                  });
 
                   return (
                     <tr
@@ -342,19 +369,47 @@ export default function VendorIndex() {
                         </div>
                       </td>
 
-                      <td className="px-6 py-4 text-xs text-slate-700">
-                        {vendor.total_distance_cover ? (
-                          <div className="flex items-center gap-1.5">
-                            <Truck className="h-3.5 w-3.5 text-slate-400" />
-                            <span>{vendor.total_distance_cover} km cover</span>
+                      <td className="px-6 py-4 text-xs text-slate-600">
+                        {vendor.reference_by || <span className="text-slate-400">-</span>}
+                      </td>
+
+                      <td className="px-6 py-4">
+                        {categoryGroups.size > 0 ? (
+                          <div className="flex min-w-56 flex-col gap-2">
+                            {Array.from(categoryGroups.entries()).map(
+                              ([categoryKey, group]) => (
+                                <div
+                                  key={categoryKey}
+                                  className="rounded-xl border border-blue-100 bg-blue-50/70 px-3 py-2"
+                                >
+                                  <div className="flex items-center gap-2">
+                                    <span className="h-2 w-2 rounded-full bg-blue-600" />
+                                    <span className="text-xs font-semibold text-slate-800">
+                                      {group.name}
+                                    </span>
+                                  </div>
+                                  {group.subcategories.length > 0 ? (
+                                    <div className="ml-4 mt-1.5 flex flex-wrap gap-1.5">
+                                      {group.subcategories.map((name) => (
+                                        <span
+                                          key={name}
+                                          className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600"
+                                        >
+                                          {name}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  ) : (
+                                    <p className="ml-4 mt-1 text-[11px] text-slate-500">
+                                      No subcategory
+                                    </p>
+                                  )}
+                                </div>
+                              ),
+                            )}
                           </div>
                         ) : (
-                          <span className="text-slate-400">-</span>
-                        )}
-                        {vendor.delivery_time && (
-                          <p className="text-[11px] text-slate-400 mt-0.5">
-                            Time: {vendor.delivery_time}
-                          </p>
+                          <span className="text-xs text-slate-400">-</span>
                         )}
                       </td>
 

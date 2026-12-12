@@ -2,7 +2,6 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
-  Building2,
   Calendar,
   CreditCard,
   FileText,
@@ -22,10 +21,8 @@ import { vendorService } from "@/services/vendorService";
 import { countryService } from "@/services/countryService";
 import { stateService } from "@/services/stateService";
 import { cityService } from "@/services/cityService";
-import { deliveryZoneService } from "@/services/deliveryZoneService";
 import type { Vendor } from "@/types/vendor";
 import type { Country } from "@/types/country";
-import type { DeliveryZone } from "@/types/deliveryZone";
 import type { State } from "@/types/state";
 import type { City } from "@/types/city";
 import AsyncSelect from "@/components/ui/async-select";
@@ -40,7 +37,6 @@ export default function VendorAddressEdit() {
   );
   const [selectedVendor, setSelectedVendor] = useState<Vendor | null>(null);
   const [selectedCountry, setSelectedCountry] = useState<Country | { id: number; name: string } | null>(null);
-  const [selectedDeliveryZone, setSelectedDeliveryZone] = useState<DeliveryZone | { id: number; city_name: string; pincode: string | number } | null>(null);
   const [loading, setLoading] = useState(true);
 
   const [form, setForm] = useState({
@@ -51,7 +47,7 @@ export default function VendorAddressEdit() {
     country_id: "",
     state_id: "",
     city_id: "",
-    delivery_zone_id: "",
+    pincode: "",
     pan_number: "",
     gst_number: "",
     fssai_number: "",
@@ -117,7 +113,7 @@ export default function VendorAddressEdit() {
             country_id: addr.country_id ? String(addr.country_id) : "",
             state_id: addr.state_id ? String(addr.state_id) : "",
             city_id: addr.city_id ? String(addr.city_id) : "",
-            delivery_zone_id: addr.delivery_zone_id ? String(addr.delivery_zone_id) : "",
+            pincode: addr.pincode ? String(addr.pincode) : "",
             pan_number: addr.pan_number || "",
             gst_number: addr.gst_number || "",
             fssai_number: addr.fssai_number || "",
@@ -142,15 +138,6 @@ export default function VendorAddressEdit() {
           } else if (addr.country_id) {
             countryService.getById(addr.country_id).then((c) => {
               if (c) setSelectedCountry(c);
-            });
-          }
-
-          // Preload delivery zone details
-          if (addr.deliveryZone) {
-            setSelectedDeliveryZone(addr.deliveryZone);
-          } else if (addr.delivery_zone_id) {
-            deliveryZoneService.getById(addr.delivery_zone_id).then((z) => {
-              if (z) setSelectedDeliveryZone(z);
             });
           }
 
@@ -298,9 +285,6 @@ export default function VendorAddressEdit() {
     if (!form.city_id) {
       newErrors.city_id = "City is required.";
     }
-    if (!form.delivery_zone_id) {
-      newErrors.delivery_zone_id = "Delivery zone is required.";
-    }
     if (!form.pan_number.trim()) {
       newErrors.pan_number = "PAN number is required.";
     }
@@ -333,7 +317,7 @@ export default function VendorAddressEdit() {
       formData.append("country_id", form.country_id);
       formData.append("state_id", form.state_id);
       formData.append("city_id", form.city_id);
-      formData.append("delivery_zone_id", form.delivery_zone_id);
+      formData.append("pincode", form.pincode.trim());
       formData.append("pan_number", form.pan_number.trim().toUpperCase());
       formData.append("gst_number", form.gst_number.trim().toUpperCase() || "");
       formData.append("fssai_number", form.fssai_number.trim() || "");
@@ -529,36 +513,22 @@ export default function VendorAddressEdit() {
               )}
             </div>
 
-            {/* Delivery Zone */}
+            {/* Pincode */}
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                Delivery Zone (Pincode) <span className="text-red-500">*</span>
+                Pincode
               </label>
-              <AsyncSelect
-                value={form.delivery_zone_id}
-                onChange={(val, opt) => {
-                  handleChange("delivery_zone_id", val);
-                  setSelectedDeliveryZone(opt?.data || null);
-                }}
-                loadOptions={(q, p) => deliveryZoneService.getOptions(q, p)}
-                placeholder="Select Delivery Zone..."
-                searchPlaceholder="Search city / pincode..."
-                prefixIcon={<Building2 className="h-4 w-4" />}
-                initialSelectedOption={
-                  selectedDeliveryZone
-                    ? {
-                        value: String(selectedDeliveryZone.id),
-                        label: `${selectedDeliveryZone.city_name} (${selectedDeliveryZone.pincode})`,
-                        subLabel: `Pincode: ${selectedDeliveryZone.pincode}`,
-                        data: selectedDeliveryZone,
-                      }
-                    : undefined
-                }
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={10}
+                value={form.pincode}
+                onChange={(e) => handleChange("pincode", e.target.value)}
+                placeholder="Enter pincode"
+                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               />
-              {errors.delivery_zone_id && (
-                <p className="mt-1 text-xs text-red-500">{errors.delivery_zone_id}</p>
-              )}
             </div>
+
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
