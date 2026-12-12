@@ -136,7 +136,7 @@ export default function SeoPageIndex() {
 
         <Link
           to="/seo-pages/create"
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-blue-700 hover:to-emerald-600 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-orange-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-blue-700 hover:to-orange-800 cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           Add SEO Page

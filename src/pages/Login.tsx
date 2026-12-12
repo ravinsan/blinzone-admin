@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -18,7 +18,6 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
 
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
@@ -90,10 +89,7 @@ export default function Login() {
     }
 
     try {
-      await authService.login(
-        { email: email.trim(), password },
-        rememberMe
-      );
+      await authService.login({ email: email.trim(), password });
       navigate("/dashboard");
     } catch (err: any) {
       setPasswordError(err?.message || "Invalid email or password.");
@@ -106,9 +102,11 @@ export default function Login() {
 
         {/* Logo */}
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 grid size-12 place-items-center rounded-xl bg-blue-600 text-xl font-bold text-white shadow-md">
-            B
-          </div>
+          <img
+            src="/blinzone.png"
+            alt="Blinzone logo"
+            className="mx-auto mb-4 h-auto w-64 max-w-full"
+          />
 
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             Blinzone
@@ -124,10 +122,6 @@ export default function Login() {
           <h2 className="text-xl font-semibold text-slate-900">
             Sign in to your account
           </h2>
-
-          <p className="mt-2 text-sm text-slate-500">
-            Enter your credentials to continue.
-          </p>
         </div>
 
         {/* Form */}
@@ -229,50 +223,14 @@ export default function Login() {
             )}
           </div>
 
-          {/* Remember + Forgot */}
-          <div className="flex items-center justify-between">
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-500">
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(event) =>
-                  setRememberMe(event.target.checked)
-                }
-                className="size-4 cursor-pointer rounded border-slate-300 accent-blue-600"
-              />
-
-              <span>Remember me</span>
-            </label>
-
-            <button
-              type="button"
-              className="text-sm font-medium text-blue-600 transition-colors hover:text-blue-700"
-              onClick={() => {
-                alert("Forgot password functionality coming soon.");
-              }}
-            >
-              Forgot password?
-            </button>
-          </div>
-
           {/* Submit */}
           <Button
             type="submit"
-            className="h-11 w-full bg-blue-600 font-semibold shadow-md shadow-blue-600/20 transition-colors hover:bg-blue-700"
+            className="h-11 w-full bg-gradient-to-r from-blue-700 to-orange-700 font-semibold shadow-md shadow-blue-900/20 transition hover:from-blue-800 hover:to-orange-800"
           >
             Sign in
           </Button>
         </form>
-
-        {/* Demo info */}
-        <div className="mt-6 flex items-start gap-2 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2.5 text-xs text-blue-700">
-          <ShieldCheck className="mt-0.5 size-4 shrink-0" />
-
-          <span>
-            Demo mode: use any valid email and a password
-            containing at least 6 characters.
-          </span>
-        </div>
 
         {/* Footer */}
         <p className="mt-6 text-center text-xs text-slate-400">

@@ -279,7 +279,7 @@ export default function Profile() {
       {/* Hero Profile Banner */}
       <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
         {/* Decorative Top Banner */}
-        <div className="h-32 bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 relative">
+        <div className="relative h-32 bg-gradient-to-r from-blue-700 via-blue-600 to-orange-700">
           <div className="absolute inset-0 bg-white/10 backdrop-blur-[2px]" />
         </div>
 
@@ -287,7 +287,7 @@ export default function Profile() {
         <div className="relative px-6 pb-6 pt-0 sm:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-14 mb-4">
             <div className="flex items-end gap-4">
-              <div className="relative flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-emerald-500 text-3xl font-extrabold text-white shadow-lg ring-4 ring-white">
+              <div className="relative flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-700 to-orange-700 text-3xl font-extrabold text-white shadow-lg ring-4 ring-white">
                 {getInitial(user.name)}
                 <span className="absolute bottom-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 ring-2 ring-white">
                   <span className="h-2 w-2 rounded-full bg-white" />

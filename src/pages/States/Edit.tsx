@@ -315,7 +315,7 @@ export default function StateEdit() {
           <button
             type="submit"
             disabled={submitting || loading}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-blue-700 hover:to-emerald-600 disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-orange-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-blue-700 hover:to-orange-800 disabled:opacity-50 cursor-pointer"
           >
             <Save className="h-4 w-4" />
             {submitting ? "Saving..." : "Update State"}

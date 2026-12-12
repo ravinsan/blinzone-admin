@@ -243,17 +243,20 @@ export default function Sidebar({
             }
             className="flex items-center gap-3"
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-emerald-500 text-white shadow-md">
-              <Wrench className="h-5 w-5" />
-            </div>
-
-            {!collapsed && (
+            {collapsed ? (
+              <img
+                src="/favicon.png"
+                alt="Blinzone logo"
+                className="size-10 shrink-0 object-contain"
+              />
+            ) : (
               <div className="text-left">
-                <h1 className="text-lg font-bold text-slate-800">
-                  Blinzone
-                </h1>
-
-                <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                <img
+                  src="/blinzone.png"
+                  alt="Blinzone"
+                  className="h-auto w-44 max-w-full"
+                />
+                <p className="mt-1 text-[10px] font-medium uppercase tracking-wider text-slate-400">
                   Admin Panel
                 </p>
               </div>
@@ -329,7 +332,7 @@ export default function Sidebar({
 
                       ${
                         active
-                          ? "bg-gradient-to-r from-blue-50 to-emerald-50 text-blue-600"
+                          ? "bg-gradient-to-r from-blue-50 to-orange-50 text-blue-800"
                           : "text-slate-600 hover:bg-blue-50 hover:text-blue-600"
                       }
 
@@ -353,7 +356,7 @@ export default function Sidebar({
 
                           ${
                             active
-                              ? "text-blue-600"
+                              ? "text-orange-600"
                               : "text-slate-500"
                           }
                         `}
@@ -407,8 +410,8 @@ export default function Sidebar({
 
                                   ${
                                     childActive
-                                      ? "bg-emerald-50 font-semibold text-emerald-600"
-                                      : "text-slate-500 hover:bg-emerald-50 hover:text-emerald-600"
+                                      ? "bg-orange-50 font-semibold text-orange-700"
+                                      : "text-slate-500 hover:bg-orange-50 hover:text-orange-700"
                                   }
                                 `}
                               >
@@ -503,7 +506,7 @@ export default function Sidebar({
         ====================================================== */}
         {!collapsed && (
           <div className="border-t border-slate-100 p-4">
-            <div className="rounded-xl bg-gradient-to-r from-blue-50 to-emerald-50 p-3">
+            <div className="rounded-xl bg-gradient-to-r from-blue-50 to-orange-50 p-3">
               <p className="text-xs font-semibold text-slate-700">
                 Blinzone Admin
               </p>

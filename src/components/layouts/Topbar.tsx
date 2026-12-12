@@ -65,7 +65,7 @@ export default function Topbar({
               onClick={() => setProfileOpen((value) => !value)}
               className="flex items-center gap-3 rounded-xl px-2 py-1.5 transition hover:bg-slate-50"
             >
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-emerald-500 text-sm font-bold text-white">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-blue-700 to-orange-700 text-sm font-bold text-white">
                 {initial}
               </div>
 

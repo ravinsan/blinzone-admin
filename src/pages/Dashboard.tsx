@@ -74,11 +74,11 @@ const getEnquiryStatusClass = (status: string): string => {
     case "Assigned":
       return "bg-blue-50 text-blue-700";
     case "Quotation":
-      return "bg-violet-50 text-violet-700";
+      return "bg-blue-100 text-blue-800";
     case "Completed":
-      return "bg-emerald-50 text-emerald-700";
+      return "bg-blue-800 text-white";
     default:
-      return "bg-amber-50 text-amber-700";
+      return "border border-blue-200 bg-white text-blue-700";
   }
 };
 
@@ -90,20 +90,21 @@ function StatCard({
   iconClass,
 }: StatCardProps) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+    <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/50 transition duration-200 hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg hover:shadow-blue-900/10">
+      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-800 via-blue-600 to-blue-400" />
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm font-medium text-slate-500">{title}</p>
 
-          <h3 className="mt-2 text-2xl font-bold text-slate-800">
+          <h3 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
             {value}
           </h3>
 
-          <p className="mt-1 text-xs text-slate-500">{description}</p>
+          <p className="mt-1.5 text-xs text-slate-500">{description}</p>
         </div>
 
         <div
-          className={`flex h-12 w-12 items-center justify-center rounded-xl ${iconClass}`}
+          className={`flex h-12 w-12 items-center justify-center rounded-2xl ${iconClass}`}
         >
           {icon}
         </div>
@@ -166,30 +167,45 @@ export default function Dashboard() {
   }, [enquiries, search]);
 
   return (
-    <div className="space-y-6">
-      {/* Breadcrumb */}
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div>
-          <p className="text-sm text-slate-500">Home / Dashboard</p>
-
-          <h1 className="mt-1 text-2xl font-bold text-slate-800">
-            Dashboard Overview
-          </h1>
+    <div className="space-y-7">
+      <section className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-blue-950 via-blue-900 to-blue-700 px-6 py-7 shadow-xl shadow-blue-900/10 sm:px-8 sm:py-9">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 hidden w-1/2 overflow-hidden sm:block">
+          <div className="absolute -right-16 -top-36 size-80 rounded-full border-[30px] border-white/5" />
+          <div className="absolute right-24 top-5 size-40 rounded-full border border-blue-200/20" />
+          <div className="absolute -bottom-20 right-20 size-56 rounded-full bg-blue-300/20 blur-3xl" />
         </div>
 
-        <Link
-          to="/enquiries"
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-blue-700 hover:to-emerald-600"
-        >
-          <ClipboardList className="h-4 w-4" />
-          View Enquiries
-        </Link>
-      </div>
+        <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-200">
+              Blinzone Admin
+            </p>
+            <p className="mt-2 text-sm text-blue-100/75">
+              Home <span className="px-1 text-white/50">/</span> Dashboard
+            </p>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              Dashboard Overview
+            </h1>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-blue-100/80 sm:text-base">
+              Track your marketplace activity and customer enquiries in one place.
+            </p>
+          </div>
+
+          <Link
+            to="/enquiries"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white px-4 py-3 text-sm font-semibold text-blue-800 shadow-lg shadow-black/15 transition hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-blue-900"
+          >
+            <ClipboardList className="h-4 w-4" />
+            View Enquiries
+            <ArrowUpRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
 
       {loadError && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800"
         >
           Failed to load dashboard data: {loadError}
         </div>
@@ -202,7 +218,7 @@ export default function Dashboard() {
           value={summary ? String(summary.total_vendors) : "—"}
           description="Registered vendors"
           icon={<Users className="h-6 w-6" />}
-          iconClass="bg-blue-50 text-blue-600"
+          iconClass="bg-blue-50 text-blue-700"
         />
 
         <StatCard
@@ -210,7 +226,7 @@ export default function Dashboard() {
           value={summary ? String(summary.total_services) : "—"}
           description="Available services"
           icon={<Wrench className="h-6 w-6" />}
-          iconClass="bg-emerald-50 text-emerald-600"
+          iconClass="bg-blue-100 text-blue-800"
         />
 
         <StatCard
@@ -218,7 +234,7 @@ export default function Dashboard() {
           value={summary ? String(summary.total_categories) : "—"}
           description="Service categories"
           icon={<Tag className="h-6 w-6" />}
-          iconClass="bg-blue-50 text-blue-600"
+          iconClass="bg-blue-100 text-blue-800"
         />
 
         <StatCard
@@ -226,17 +242,25 @@ export default function Dashboard() {
           value={summary ? String(summary.total_enquiries) : "—"}
           description="All customer enquiries"
           icon={<FileText className="h-6 w-6" />}
-          iconClass="bg-emerald-50 text-emerald-600"
+          iconClass="bg-blue-800 text-white"
         />
       </div>
 
       {/* Recent Enquiries */}
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-col gap-4 border-b border-slate-100 p-6 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <h2 className="text-lg font-semibold text-slate-800">
-              Recent Enquiries
-            </h2>
+      <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm shadow-slate-200/50">
+        <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-700">
+              <ClipboardList className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">
+                Recent Enquiries
+              </h2>
+              <p className="mt-0.5 text-sm text-slate-500">
+                The latest requests from your customers
+              </p>
+            </div>
           </div>
 
           <div className="relative w-full lg:w-72">
@@ -247,7 +271,7 @@ export default function Dashboard() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search enquiries..."
-              className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm outline-none transition focus:border-blue-400 focus:bg-white"
+              className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm outline-none transition focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-100"
             />
           </div>
         </div>
