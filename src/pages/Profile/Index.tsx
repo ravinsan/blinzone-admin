@@ -48,11 +48,7 @@ export default function Profile() {
       const res = await authService.getProfile();
       if (res.status && res.data) {
         setProfileData(res.data);
-        // Sync local storage user
-        const storage = localStorage.getItem("admin_token")
-          ? localStorage
-          : sessionStorage;
-        storage.setItem("admin_user", JSON.stringify(res.data));
+        authService.setCurrentUser(res.data);
       } else {
         // Fallback to locally stored user
         const local = authService.getCurrentUser();
@@ -89,10 +85,7 @@ export default function Profile() {
           setForm({ name: user.name || "", mobile: user.mobile || "" });
         }
         if (res.status && res.data) {
-          const storage = localStorage.getItem("admin_token")
-            ? localStorage
-            : sessionStorage;
-          storage.setItem("admin_user", JSON.stringify(res.data));
+          authService.setCurrentUser(res.data);
         }
       })
       .catch((error: unknown) => {
@@ -126,11 +119,7 @@ export default function Profile() {
         throw new Error("Updated profile details were not returned.");
       }
       setProfileData(updatedProfile);
-
-      const storage = localStorage.getItem("admin_token")
-        ? localStorage
-        : sessionStorage;
-      storage.setItem("admin_user", JSON.stringify(updatedProfile));
+      authService.setCurrentUser(updatedProfile);
       setEditing(false);
 
       await Swal.fire({

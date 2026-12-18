@@ -10,7 +10,6 @@ import {
   Search,
   Tag,
   Trash2,
-  Users,
   X,
 } from "lucide-react";
 
@@ -360,7 +359,6 @@ export default function ServiceIndex() {
               <tr>
                 <th className="px-6 py-4 font-semibold text-center w-16">S.N.</th>
                 <th className="px-6 py-4 font-semibold text-slate-700">Service</th>
-                <th className="px-6 py-4 font-semibold text-slate-700">Vendor</th>
                 <th className="px-6 py-4 font-semibold text-slate-700">Category</th>
                 <th className="px-6 py-4 font-semibold text-slate-700">Price</th>
                 <th className="px-6 py-4 font-semibold text-slate-700">Status</th>
@@ -383,9 +381,6 @@ export default function ServiceIndex() {
                       <div className="h-4 w-28 rounded bg-slate-100" />
                     </td>
                     <td className="px-6 py-4">
-                      <div className="h-4 w-28 rounded bg-slate-100" />
-                    </td>
-                    <td className="px-6 py-4">
                       <div className="h-4 w-20 rounded bg-slate-100" />
                     </td>
                     <td className="px-6 py-4">
@@ -401,7 +396,7 @@ export default function ServiceIndex() {
                 ))
               ) : services.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-6 py-12 text-center">
+                  <td colSpan={7} className="px-6 py-12 text-center">
                     <div className="mx-auto max-w-sm text-center">
                       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
                         <Briefcase className="h-6 w-6" />
@@ -464,15 +459,6 @@ export default function ServiceIndex() {
                               /{item.slug}
                             </p>
                           </div>
-                        </div>
-                      </td>
-
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-1.5 text-xs font-medium text-slate-700">
-                          <Users className="h-3.5 w-3.5 text-slate-400 flex-shrink-0" />
-                          <span className="truncate max-w-[150px]">
-                            {item.vendor?.business_name || item.vendor?.owner_name || `Vendor #${item.vendor_id}`}
-                          </span>
                         </div>
                       </td>
 

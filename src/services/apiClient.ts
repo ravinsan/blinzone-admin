@@ -24,6 +24,14 @@ const getBaseUrl = (): string => {
 
 export const API_BASE_URL = getBaseUrl();
 
+const TOKEN_KEY = "admin_token";
+const USER_KEY = "admin_user";
+
+export function clearAuthStorage(): void {
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
+}
+
 // Create Axios Instance
 export const apiClient: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
@@ -36,9 +44,7 @@ export const apiClient: AxiosInstance = axios.create({
 // Request Interceptor: Auto inject token
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    const token =
-      localStorage.getItem("admin_token") ||
-      sessionStorage.getItem("admin_token");
+    const token = localStorage.getItem(TOKEN_KEY);
 
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -84,12 +90,7 @@ apiClient.interceptors.response.use(
 
     // Handle 401 Unauthorized
     if (status === 401) {
-      localStorage.removeItem("admin_token");
-      localStorage.removeItem("admin_user");
-      sessionStorage.removeItem("admin_token");
-      sessionStorage.removeItem("admin_user");
-      localStorage.removeItem("blinzone_admin");
-      sessionStorage.removeItem("blinzone_admin");
+      clearAuthStorage();
 
       if (window.location.pathname !== "/login") {
         window.location.href = "/login";

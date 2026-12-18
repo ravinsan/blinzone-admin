@@ -20,6 +20,11 @@ import VendorCategoriesField, {
   getVendorCategoryPayload,
   type VendorCategorySelection,
 } from "@/components/vendors/VendorCategoriesField";
+import VendorServiceAreaField, {
+  SERVICE_AREA_LOCAL,
+  SERVICE_AREA_PAN_INDIA,
+  validateServiceAreaFields,
+} from "@/components/vendors/VendorServiceAreaField";
 import { vendorService } from "@/services/vendorService";
 
 export default function VendorEdit() {
@@ -38,6 +43,9 @@ export default function VendorEdit() {
     delivery_free_km: "",
     delivery_charge_per_km: "",
     delivery_time: "",
+    service_area: SERVICE_AREA_PAN_INDIA,
+    pin_code: "",
+    local_address: "",
     status: "Active",
   });
 
@@ -81,6 +89,12 @@ export default function VendorEdit() {
           delivery_free_km: vendor.delivery_free_km !== null && vendor.delivery_free_km !== undefined ? String(vendor.delivery_free_km) : "",
           delivery_charge_per_km: vendor.delivery_charge_per_km !== null && vendor.delivery_charge_per_km !== undefined ? String(vendor.delivery_charge_per_km) : "",
           delivery_time: vendor.delivery_time || "",
+          service_area:
+            vendor.service_area === 2
+              ? SERVICE_AREA_LOCAL
+              : SERVICE_AREA_PAN_INDIA,
+          pin_code: vendor.pin_code || "",
+          local_address: vendor.local_address || "",
           status: vendor.status || "Active",
         });
         setCategorySelections(
@@ -104,14 +118,22 @@ export default function VendorEdit() {
   }, [id, navigate]);
 
   const handleChange = (field: string, value: any) => {
-    setForm((current) => ({
-      ...current,
-      [field]: value,
-    }));
+    setForm((current) => {
+      const updated = {
+        ...current,
+        [field]: value,
+      };
+      if (field === "service_area" && value === SERVICE_AREA_PAN_INDIA) {
+        updated.pin_code = "";
+        updated.local_address = "";
+      }
+      return updated;
+    });
 
     setErrors((current) => ({
       ...current,
       [field]: "",
+      ...(field === "service_area" ? { pin_code: "", local_address: "" } : {}),
     }));
   };
 
@@ -148,6 +170,14 @@ export default function VendorEdit() {
     if (!form.owner_name.trim()) newErrors.owner_name = "Owner name is required.";
     const categoryPayload = getVendorCategoryPayload(categorySelections);
     if (categoryPayload.error) newErrors.categories = categoryPayload.error;
+    Object.assign(
+      newErrors,
+      validateServiceAreaFields({
+        service_area: form.service_area,
+        pin_code: form.pin_code,
+        local_address: form.local_address,
+      })
+    );
 
     return newErrors;
   };
@@ -180,6 +210,11 @@ export default function VendorEdit() {
       if (form.delivery_free_km) payload.append("delivery_free_km", String(form.delivery_free_km));
       if (form.delivery_charge_per_km) payload.append("delivery_charge_per_km", String(form.delivery_charge_per_km));
       if (form.delivery_time.trim()) payload.append("delivery_time", form.delivery_time.trim());
+      payload.append("service_area", form.service_area);
+      if (form.service_area === SERVICE_AREA_LOCAL) {
+        payload.append("pin_code", form.pin_code.trim());
+        payload.append("local_address", form.local_address.trim());
+      }
       payload.append("status", form.status === "Active" ? "1" : "0");
       payload.append("categories", JSON.stringify(categories));
 
@@ -402,6 +437,17 @@ export default function VendorEdit() {
                 error={errors.categories}
               />
             </div>
+
+            <VendorServiceAreaField
+              serviceArea={form.service_area}
+              pinCode={form.pin_code}
+              localAddress={form.local_address}
+              errors={errors}
+              disabled={submitting}
+              onServiceAreaChange={(val) => handleChange("service_area", val)}
+              onPinCodeChange={(val) => handleChange("pin_code", val)}
+              onLocalAddressChange={(val) => handleChange("local_address", val)}
+            />
 
             {/* Logo Upload */}
             <div className="md:col-span-2">

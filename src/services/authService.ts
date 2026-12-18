@@ -1,4 +1,4 @@
-import { api } from "./apiClient";
+import { api, clearAuthStorage } from "./apiClient";
 import type { ApiResponse } from "@/types/api";
 
 export interface LoginCredentials {
@@ -24,8 +24,7 @@ export interface LoginResponseData {
 
 export const authService = {
   async login(
-    credentials: LoginCredentials,
-    rememberMe = false
+    credentials: LoginCredentials
   ): Promise<ApiResponse<LoginResponseData>> {
     const response = await api.post<ApiResponse<LoginResponseData>>(
       "/login",
@@ -33,10 +32,8 @@ export const authService = {
     );
 
     if (response.status && response.data?.token) {
-      const storage = rememberMe ? localStorage : sessionStorage;
-      storage.setItem("admin_token", response.data.token);
-      storage.setItem("admin_user", JSON.stringify(response.data.user));
-      storage.setItem("blinzone_admin", "true");
+      localStorage.setItem("admin_token", response.data.token);
+      localStorage.setItem("admin_user", JSON.stringify(response.data.user));
     }
 
     return response;
@@ -48,12 +45,7 @@ export const authService = {
     } catch {
       // Ignore network errors on logout
     } finally {
-      localStorage.removeItem("admin_token");
-      localStorage.removeItem("admin_user");
-      localStorage.removeItem("blinzone_admin");
-      sessionStorage.removeItem("admin_token");
-      sessionStorage.removeItem("admin_user");
-      sessionStorage.removeItem("blinzone_admin");
+      clearAuthStorage();
     }
   },
 
@@ -77,16 +69,11 @@ export const authService = {
   },
 
   getToken(): string | null {
-    return (
-      localStorage.getItem("admin_token") ||
-      sessionStorage.getItem("admin_token")
-    );
+    return localStorage.getItem("admin_token");
   },
 
   getCurrentUser(): AdminUser | null {
-    const userStr =
-      localStorage.getItem("admin_user") ||
-      sessionStorage.getItem("admin_user");
+    const userStr = localStorage.getItem("admin_user");
     if (!userStr) return null;
     try {
       return JSON.parse(userStr);
@@ -95,12 +82,12 @@ export const authService = {
     }
   },
 
+  setCurrentUser(user: AdminUser): void {
+    localStorage.setItem("admin_user", JSON.stringify(user));
+  },
+
   isAuthenticated(): boolean {
-    return (
-      !!this.getToken() ||
-      localStorage.getItem("blinzone_admin") === "true" ||
-      sessionStorage.getItem("blinzone_admin") === "true"
-    );
+    return Boolean(this.getToken());
   },
 };
 

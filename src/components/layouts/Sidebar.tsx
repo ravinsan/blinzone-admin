@@ -1,4 +1,11 @@
-import { useEffect, useState, type ElementType } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ElementType,
+  type MouseEvent,
+} from "react";
+import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import {
@@ -17,8 +24,6 @@ import {
   LayoutDashboard,
   MapPin,
   Menu as MenuIcon,
-  PanelLeftClose,
-  PanelLeftOpen,
   Ruler,
   Settings,
   Shield,
@@ -36,7 +41,6 @@ type SidebarProps = {
   mobileOpen: boolean;
   openMenu: string | null;
   onToggleMenu: (menu: string) => void;
-  onCollapse: () => void;
   onCloseMobile: () => void;
 };
 
@@ -87,7 +91,6 @@ export default function Sidebar({
   mobileOpen,
   openMenu,
   onToggleMenu,
-  onCollapse,
   onCloseMobile,
 }: SidebarProps) {
   const navigate = useNavigate();
@@ -95,6 +98,12 @@ export default function Sidebar({
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [menuLoading, setMenuLoading] = useState(true);
   const [menuError, setMenuError] = useState("");
+  const [popoverAnchor, setPopoverAnchor] = useState<{
+    label: string;
+    top: number;
+    left: number;
+  } | null>(null);
+  const popoverRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -139,10 +148,55 @@ export default function Sidebar({
     };
   }, []);
 
+  useEffect(() => {
+    if (!collapsed) {
+      setPopoverAnchor(null);
+    }
+  }, [collapsed]);
+
+  useEffect(() => {
+    if (!collapsed || !openMenu) return;
+
+    const closePopover = () => {
+      setPopoverAnchor(null);
+      onToggleMenu(openMenu);
+    };
+
+    const handleClickOutside = (event: globalThis.MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (
+        popoverRef.current?.contains(target) ||
+        target?.closest("[data-sidebar-menu-trigger='true']")
+      ) {
+        return;
+      }
+      closePopover();
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        closePopover();
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("resize", closePopover);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("resize", closePopover);
+    };
+  }, [collapsed, openMenu, onToggleMenu]);
+
   // ================= NAVIGATE =================
 
   const handleNavigate = (path: string) => {
     navigate(path);
+    if (collapsed && openMenu) {
+      setPopoverAnchor(null);
+      onToggleMenu(openMenu);
+    }
     onCloseMobile();
   };
 
@@ -173,17 +227,65 @@ export default function Sidebar({
 
   // ================= MENU CLICK =================
 
-  const handleMenuClick = (item: MenuItem) => {
-    // Single menu
-    if (item.path) {
-      handleNavigate(item.path);
+  const handleMenuClick = (
+    item: MenuItem,
+    event: MouseEvent<HTMLButtonElement>
+  ) => {
+    // Dropdown menu
+    if (item.children?.length) {
+      if (collapsed) {
+        const rect = event.currentTarget.getBoundingClientRect();
+        const estimatedHeight = Math.min(
+          56 + item.children.length * 42,
+          window.innerHeight - 32
+        );
+        const maxTop = Math.max(16, window.innerHeight - estimatedHeight - 16);
+        setPopoverAnchor({
+          label: item.label,
+          top: Math.max(16, Math.min(rect.top, maxTop)),
+          left: rect.right + 10,
+        });
+      }
+      onToggleMenu(item.label);
       return;
     }
 
-    // Dropdown menu
-    if (item.children?.length) {
-      onToggleMenu(item.label);
+    // Single menu
+    if (item.path) {
+      handleNavigate(item.path);
     }
+  };
+
+  const renderChildMenuItem = (
+    child: ChildMenuItem,
+    variant: "expanded" | "popover"
+  ) => {
+    const ChildIcon = child.icon;
+    const childActive = isActive(child.path);
+    const isPopover = variant === "popover";
+
+    const stateClass = childActive
+      ? isPopover
+        ? "bg-blue-50 font-semibold text-blue-600"
+        : "bg-orange-50 font-semibold text-orange-700"
+      : isPopover
+        ? "text-slate-600 hover:bg-blue-50 hover:text-blue-600"
+        : "text-slate-500 hover:bg-orange-50 hover:text-orange-700";
+
+    return (
+      <button
+        type="button"
+        key={child.id}
+        onClick={() => handleNavigate(child.path)}
+        className={`
+          flex w-full items-center ${isPopover ? "gap-3" : "gap-2"} rounded-lg px-3 py-2.5 text-left text-sm transition
+          ${stateClass}
+        `}
+      >
+        <ChildIcon className="h-4 w-4 shrink-0" />
+        <span>{child.label}</span>
+      </button>
+    );
   };
 
   return (
@@ -231,7 +333,7 @@ export default function Sidebar({
             ${
               collapsed
                 ? "justify-center px-3"
-                : "justify-between px-4"
+                : "justify-start px-5"
             }
           `}
         >
@@ -247,37 +349,14 @@ export default function Sidebar({
               <img
                 src="/favicon.png"
                 alt="Blinzone logo"
-                className="size-10 shrink-0 object-contain"
+                className="h-8 w-8 shrink-0 object-contain"
               />
             ) : (
-              <div className="text-left">
-                <img
-                  src="/blinzone.png"
-                  alt="Blinzone"
-                  className="h-auto w-44 max-w-full"
-                />
-                <p className="mt-1 text-[10px] font-medium uppercase tracking-wider text-slate-400">
-                  Admin Panel
-                </p>
-              </div>
-            )}
-          </button>
-
-          {/* Collapse Button */}
-          <button
-            type="button"
-            onClick={onCollapse}
-            className="hidden rounded-lg p-2 text-slate-400 transition hover:bg-blue-50 hover:text-blue-600 lg:block"
-            title={
-              collapsed
-                ? "Expand sidebar"
-                : "Collapse sidebar"
-            }
-          >
-            {collapsed ? (
-              <PanelLeftOpen className="h-5 w-5" />
-            ) : (
-              <PanelLeftClose className="h-5 w-5" />
+              <img
+                src="/blinzone.png"
+                alt="Blinzone"
+                className="h-8 w-auto max-w-full object-contain"
+              />
             )}
           </button>
         </div>
@@ -285,7 +364,15 @@ export default function Sidebar({
         {/* =====================================================
             MENU
         ====================================================== */}
-        <div className="flex-1 overflow-y-auto overflow-x-visible p-3">
+        <div
+          className="flex-1 overflow-y-auto overflow-x-hidden p-3"
+          onScroll={() => {
+            if (collapsed && openMenu) {
+              setPopoverAnchor(null);
+              onToggleMenu(openMenu);
+            }
+          }}
+        >
           <nav className="space-y-1">
             {menuLoading && (
               <p className="px-3 py-2 text-xs text-slate-400">
@@ -322,9 +409,8 @@ export default function Sidebar({
                   ================================================== */}
                   <button
                     type="button"
-                    onClick={() =>
-                      handleMenuClick(item)
-                    }
+                    data-sidebar-menu-trigger="true"
+                    onClick={(event) => handleMenuClick(item, event)}
                     className={`
                       group flex w-full items-center rounded-xl
                       text-sm font-medium
@@ -386,60 +472,32 @@ export default function Sidebar({
                     hasChildren &&
                     isOpen && (
                       <div className="ml-5 mt-1 space-y-1 border-l-2 border-blue-100 pl-4">
-                        {item.children?.map(
-                          (child) => {
-                            const ChildIcon =
-                              child.icon;
-
-                            const childActive =
-                              isActive(
-                                child.path
-                              );
-
-                            return (
-                              <button
-                                type="button"
-                                key={child.id}
-                                onClick={() =>
-                                  handleNavigate(
-                                    child.path
-                                  )
-                                }
-                                className={`
-                                  flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition
-
-                                  ${
-                                    childActive
-                                      ? "bg-orange-50 font-semibold text-orange-700"
-                                      : "text-slate-500 hover:bg-orange-50 hover:text-orange-700"
-                                  }
-                                `}
-                              >
-                                <ChildIcon className="h-4 w-4 shrink-0" />
-
-                                <span>
-                                  {child.label}
-                                </span>
-                              </button>
-                            );
-                          }
+                        {item.children?.map((child) =>
+                          renderChildMenuItem(child, "expanded")
                         )}
                       </div>
                     )}
 
                   {/* =================================================
-                      COLLAPSED FLOATING DROPDOWN
+                      COLLAPSED FLOATING DROPDOWN (PORTAL)
                   ================================================== */}
                   {collapsed &&
                     hasChildren &&
-                    isOpen && (
+                    isOpen &&
+                    popoverAnchor?.label === item.label &&
+                    createPortal(
                       <div
+                        ref={popoverRef}
+                        style={{
+                          top: popoverAnchor.top,
+                          left: popoverAnchor.left,
+                        }}
                         className="
-                          absolute
-                          left-[calc(100%+10px)]
-                          top-0
+                          fixed
                           z-[9999]
+                          max-h-[calc(100vh-32px)]
                           min-w-[220px]
+                          overflow-y-auto
                           rounded-xl
                           border border-slate-200
                           bg-white
@@ -455,68 +513,17 @@ export default function Sidebar({
                         </div>
 
                         {/* Dropdown Items */}
-                        {item.children?.map(
-                          (child) => {
-                            const ChildIcon =
-                              child.icon;
-
-                            const childActive =
-                              isActive(
-                                child.path
-                              );
-
-                            return (
-                              <button
-                                type="button"
-                                key={child.id}
-                                onClick={() =>
-                                  handleNavigate(
-                                    child.path
-                                  )
-                                }
-                                className={`
-                                  flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition
-
-                                  ${
-                                    childActive
-                                      ? "bg-blue-50 font-semibold text-blue-600"
-                                      : "text-slate-600 hover:bg-blue-50 hover:text-blue-600"
-                                  }
-                                `}
-                              >
-                                <ChildIcon className="h-4 w-4" />
-
-                                <span>
-                                  {child.label}
-                                </span>
-                              </button>
-                            );
-                          }
+                        {item.children?.map((child) =>
+                          renderChildMenuItem(child, "popover")
                         )}
-                      </div>
+                      </div>,
+                      document.body
                     )}
                 </div>
               );
             })}
           </nav>
         </div>
-
-        {/* =====================================================
-            BOTTOM INFO
-        ====================================================== */}
-        {!collapsed && (
-          <div className="border-t border-slate-100 p-4">
-            <div className="rounded-xl bg-gradient-to-r from-blue-50 to-orange-50 p-3">
-              <p className="text-xs font-semibold text-slate-700">
-                Blinzone Admin
-              </p>
-
-              <p className="mt-1 text-[11px] text-slate-500">
-                Manage your marketplace easily.
-              </p>
-            </div>
-          </div>
-        )}
       </aside>
     </>
   );

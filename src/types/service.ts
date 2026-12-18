@@ -1,10 +1,3 @@
-export interface ServiceVendor {
-  id: number;
-  business_name?: string;
-  owner_name?: string;
-  name?: string;
-}
-
 export interface ServiceCategory {
   id: number;
   name: string;
@@ -19,7 +12,6 @@ export interface ServiceUnit {
 
 export interface Service {
   id: number;
-  vendor_id: number;
   category_id: number;
   subcategory_id?: number | null;
   unit_id?: number | null;
@@ -31,14 +23,11 @@ export interface Service {
   max_price?: number | string | null;
   image?: string | null;
   experience?: string | null;
-  service_area?: string | null;
-  pincode?: string | null;
   status: "Active" | "Inactive";
   is_verified: boolean;
   createdAt: string;
   created_at?: string;
   updated_at?: string;
-  vendor?: ServiceVendor | null;
   category?: ServiceCategory | null;
   subcategory?: ServiceCategory | null;
   unit?: ServiceUnit | null;
@@ -47,7 +36,6 @@ export interface Service {
 
 export interface ServiceFilterParams {
   search?: string;
-  vendor_id?: number | string;
   category_id?: number | string;
   subcategory_id?: number | string;
   status?: string;

@@ -101,27 +101,19 @@ export default function Login() {
       <Card className="w-full max-w-md border border-slate-200 bg-white p-7 shadow-lg sm:p-9">
 
         {/* Logo */}
-        <div className="mb-8 text-center">
+        <div className="mb-6 text-center">
           <img
             src="/blinzone.png"
             alt="Blinzone logo"
-            className="mx-auto mb-4 h-auto w-64 max-w-full"
+            className="mx-auto h-auto w-64 max-w-full"
           />
-
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Blinzone
-          </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Admin Panel
-          </p>
         </div>
 
         {/* Heading */}
         <div className="mb-7 text-center">
-          <h2 className="text-xl font-semibold text-slate-900">
+          <h1 className="text-xl font-semibold text-slate-900">
             Sign in to your account
-          </h2>
+          </h1>
         </div>
 
         {/* Form */}

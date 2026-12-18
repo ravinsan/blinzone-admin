@@ -1,14 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Swal from "sweetalert2";
-import {
-  Edit,
-  Plus,
-  Search,
-  Shield,
-  Trash2,
-  X,
-} from "lucide-react";
+import { Edit, Plus, Search, Shield, Trash2, X } from "lucide-react";
 
 import { isSuperAdminRole, roleService } from "@/services/roleService";
 import type { Role } from "@/types/role";
@@ -159,7 +152,9 @@ export default function RoleIndex() {
             {/* Filter Dropdowns */}
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-slate-500">Status:</span>
+                <span className="text-xs font-semibold text-slate-500">
+                  Status:
+                </span>
                 <select
                   value={status}
                   onChange={(e) => {
@@ -193,7 +188,10 @@ export default function RoleIndex() {
             <tbody className="divide-y divide-slate-100">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-slate-400">
+                  <td
+                    colSpan={6}
+                    className="px-6 py-12 text-center text-slate-400"
+                  >
                     <div className="flex flex-col items-center justify-center gap-2">
                       <div className="h-6 w-6 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
                       <span>Loading roles...</span>
@@ -202,7 +200,10 @@ export default function RoleIndex() {
                 </tr>
               ) : roles.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-slate-400">
+                  <td
+                    colSpan={6}
+                    className="px-6 py-12 text-center text-slate-400"
+                  >
                     <Shield className="mx-auto h-8 w-8 text-slate-300 mb-2 stroke-[1.5]" />
                     <span>No roles found.</span>
                   </td>
@@ -239,7 +240,9 @@ export default function RoleIndex() {
                       >
                         <span
                           className={`h-1.5 w-1.5 rounded-full ${
-                            item.status === "Active" ? "bg-emerald-500" : "bg-red-500"
+                            item.status === "Active"
+                              ? "bg-emerald-500"
+                              : "bg-red-500"
                           }`}
                         />
                         {item.status}

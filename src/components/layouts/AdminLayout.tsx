@@ -5,6 +5,16 @@ import Topbar from "./Topbar";
 import Footer from "./Footer";
 import { authService } from "@/services/authService";
 
+const SIDEBAR_COLLAPSED_KEY = "sidebar_collapsed";
+
+const getInitialSidebarCollapsed = (): boolean => {
+  try {
+    return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "true";
+  } catch {
+    return false;
+  }
+};
+
 type AdminLayoutProps = {
   children: ReactNode;
 };
@@ -16,7 +26,9 @@ export default function AdminLayout({
     return <Navigate to="/login" replace />;
   }
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(
+    getInitialSidebarCollapsed
+  );
   const [openMenu, setOpenMenu] = useState<string | null>(null);
 
   const handleToggleMenu = (menu: string) => {
@@ -26,7 +38,15 @@ export default function AdminLayout({
   };
 
   const handleCollapse = () => {
-    setSidebarCollapsed((current) => !current);
+    setSidebarCollapsed((current) => {
+      const next = !current;
+      try {
+        localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next));
+      } catch {
+        // Ignore storage errors if unavailable
+      }
+      return next;
+    });
     setOpenMenu(null);
   };
 
@@ -37,7 +57,6 @@ export default function AdminLayout({
         mobileOpen={sidebarOpen}
         openMenu={openMenu}
         onToggleMenu={handleToggleMenu}
-        onCollapse={handleCollapse}
         onCloseMobile={() => setSidebarOpen(false)}
       />
 
@@ -50,6 +69,7 @@ export default function AdminLayout({
       >
         <Topbar
           sidebarCollapsed={sidebarCollapsed}
+          onToggleCollapse={handleCollapse}
           onOpenMobileSidebar={() => setSidebarOpen(true)}
         />
 

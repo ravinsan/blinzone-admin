@@ -19,6 +19,7 @@ type StatCardProps = {
   title: string;
   value: string;
   description: string;
+  to: string;
   icon: React.ReactNode;
   iconClass: string;
 };
@@ -86,11 +87,16 @@ function StatCard({
   title,
   value,
   description,
+  to,
   icon,
   iconClass,
 }: StatCardProps) {
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-blue-100 bg-white p-5 shadow-sm shadow-blue-900/5 transition duration-200 hover:-translate-y-1 hover:border-blue-300 hover:shadow-lg hover:shadow-blue-900/10">
+    <Link
+      to={to}
+      aria-label={`${title}: ${description}`}
+      className="group relative block overflow-hidden rounded-2xl border border-blue-100 bg-white p-5 shadow-sm shadow-blue-900/5 transition duration-200 hover:-translate-y-1 hover:border-blue-300 hover:shadow-lg hover:shadow-blue-900/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+    >
       <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-800 via-blue-600 to-blue-400" />
       <div className="flex items-start justify-between">
         <div>
@@ -100,16 +106,19 @@ function StatCard({
             {value}
           </h3>
 
-          <p className="mt-1.5 text-xs text-blue-600/75">{description}</p>
+          <p className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-blue-600/80 transition-colors group-hover:text-blue-700">
+            <span>{description}</span>
+            <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </p>
         </div>
 
         <div
-          className={`flex h-12 w-12 items-center justify-center rounded-2xl ${iconClass}`}
+          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-transform duration-200 group-hover:scale-105 ${iconClass}`}
         >
           {icon}
         </div>
       </div>
-    </div>
+    </Link>
   );
 }
 
@@ -217,6 +226,7 @@ export default function Dashboard() {
           title="Total Vendors"
           value={summary ? String(summary.total_vendors) : "—"}
           description="Registered vendors"
+          to="/vendors"
           icon={<Users className="h-6 w-6" />}
           iconClass="bg-blue-50 text-blue-700"
         />
@@ -225,6 +235,7 @@ export default function Dashboard() {
           title="Total Services"
           value={summary ? String(summary.total_services) : "—"}
           description="Available services"
+          to="/services"
           icon={<Wrench className="h-6 w-6" />}
           iconClass="bg-blue-100 text-blue-800"
         />
@@ -233,6 +244,7 @@ export default function Dashboard() {
           title="Categories"
           value={summary ? String(summary.total_categories) : "—"}
           description="Service categories"
+          to="/categories"
           icon={<Tag className="h-6 w-6" />}
           iconClass="bg-blue-100 text-blue-800"
         />
@@ -241,6 +253,7 @@ export default function Dashboard() {
           title="Total Enquiries"
           value={summary ? String(summary.total_enquiries) : "—"}
           description="All customer enquiries"
+          to="/enquiries"
           icon={<FileText className="h-6 w-6" />}
           iconClass="bg-blue-800 text-white"
         />
@@ -354,13 +367,13 @@ export default function Dashboard() {
                     </td>
 
                     <td className="px-6 py-4 text-right">
-                      <button
-                        type="button"
+                      <Link
+                        to={`/enquiries/${item.id}/edit`}
                         className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-blue-700 transition hover:bg-blue-50"
                       >
                         View
                         <ArrowUpRight className="h-4 w-4" />
-                      </button>
+                      </Link>
                     </td>
                   </tr>
                 ))
@@ -421,13 +434,13 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                <button
-                  type="button"
+                <Link
+                  to={`/enquiries/${item.id}/edit`}
                   className="mt-4 flex w-full items-center justify-center gap-1 rounded-lg bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-600 transition hover:bg-blue-100"
                 >
                   View Enquiry
                   <ArrowUpRight className="h-4 w-4" />
-                </button>
+                </Link>
               </div>
             ))
           ) : (

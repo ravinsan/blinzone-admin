@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { authService } from "@/services/authService";
 import {
@@ -7,28 +7,60 @@ import {
   KeyRound,
   LogOut,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Settings,
   UserRound,
 } from "lucide-react";
 
 type TopbarProps = {
   sidebarCollapsed: boolean;
+  onToggleCollapse: () => void;
   onOpenMobileSidebar: () => void;
 };
 
 export default function Topbar({
-  sidebarCollapsed: _sidebarCollapsed,
+  sidebarCollapsed,
+  onToggleCollapse,
   onOpenMobileSidebar,
 }: TopbarProps) {
   const navigate = useNavigate();
 
   const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement | null>(null);
   const currentUser = authService.getCurrentUser();
   const displayName = currentUser?.name || "Admin";
   const displayEmail = currentUser?.email || "admin@blinzone.com";
   const initial = displayName.charAt(0).toUpperCase();
 
+  useEffect(() => {
+    if (!profileOpen) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        profileRef.current &&
+        !profileRef.current.contains(event.target as Node)
+      ) {
+        setProfileOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setProfileOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [profileOpen]);
+
   const handleLogout = () => {
+    setProfileOpen(false);
     authService.logout();
     navigate("/login");
   };
@@ -40,9 +72,25 @@ export default function Topbar({
         <button
           type="button"
           onClick={onOpenMobileSidebar}
+          aria-label="Open sidebar menu"
           className="rounded-lg p-2 text-slate-600 transition hover:bg-blue-50 hover:text-blue-600 lg:hidden"
         >
           <Menu className="h-6 w-6" />
+        </button>
+
+        {/* Desktop Sidebar Collapse Toggle */}
+        <button
+          type="button"
+          onClick={onToggleCollapse}
+          aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          className="hidden items-center justify-center rounded-xl border border-slate-200 bg-white p-2 text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 lg:inline-flex"
+        >
+          {sidebarCollapsed ? (
+            <PanelLeftOpen className="h-5 w-5" />
+          ) : (
+            <PanelLeftClose className="h-5 w-5" />
+          )}
         </button>
 
         <div className="ml-auto flex items-center gap-2">
@@ -59,9 +107,11 @@ export default function Topbar({
           <div className="mx-1 hidden h-8 w-px bg-slate-200 sm:block" />
 
           {/* Profile */}
-          <div className="relative">
+          <div ref={profileRef} className="relative">
             <button
               type="button"
+              aria-expanded={profileOpen}
+              aria-haspopup="menu"
               onClick={() => setProfileOpen((value) => !value)}
               className="flex items-center gap-3 rounded-xl px-2 py-1.5 transition hover:bg-slate-50"
             >

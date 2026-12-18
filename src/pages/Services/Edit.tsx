@@ -8,7 +8,6 @@ import {
   Save,
   Tag,
   Upload,
-  Users,
   X,
 } from "lucide-react";
 import Swal from "sweetalert2";
@@ -18,7 +17,6 @@ import {
   categoryService,
   type CategoryItem,
 } from "@/services/categoryService";
-import { vendorService, type VendorItem } from "@/services/vendorService";
 import { unitService, type UnitItem } from "@/services/unitService";
 import AsyncSelect from "@/components/ui/async-select";
 import SlugInput from "@/components/ui/slug-input";
@@ -28,7 +26,6 @@ export default function ServiceEdit() {
   const { id } = useParams<{ id: string }>();
 
   const [form, setForm] = useState({
-    vendor_id: "",
     category_id: "",
     subcategory_id: "",
     unit_id: "",
@@ -38,8 +35,6 @@ export default function ServiceEdit() {
     max_price: "",
     short_description: "",
     description: "",
-    service_area: "",
-    pincode: "",
     status: "Active",
     is_verified: false,
   });
@@ -49,7 +44,6 @@ export default function ServiceEdit() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   const [units, setUnits] = useState<UnitItem[]>([]);
-  const [selectedVendor, setSelectedVendor] = useState<VendorItem | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<CategoryItem | null>(
     null,
   );
@@ -87,7 +81,6 @@ export default function ServiceEdit() {
         }
 
         setForm({
-          vendor_id: String(service.vendor_id || ""),
           category_id: String(service.category_id || ""),
           subcategory_id: service.subcategory_id
             ? String(service.subcategory_id)
@@ -105,27 +98,12 @@ export default function ServiceEdit() {
               : "",
           short_description: service.short_description || "",
           description: service.description || "",
-          service_area: service.service_area || "",
-          pincode: service.pincode || "",
           status: service.status || "Active",
           is_verified: Boolean(service.is_verified),
         });
 
         if (service.image) {
           setExistingImageUrl(service.image);
-        }
-
-        if (service.vendor) {
-          setSelectedVendor({
-            id: service.vendor.id,
-            business_name:
-              service.vendor.business_name || service.vendor.name || "",
-            owner_name: service.vendor.owner_name || "",
-            phone: (service.vendor as any).phone || "",
-            email: (service.vendor as any).email || "",
-            status: "Active",
-            createdAt: "-",
-          } as VendorItem);
         }
 
         if (service.category) {
@@ -194,12 +172,6 @@ export default function ServiceEdit() {
       .finally(() => setLoading(false));
   }, [id, navigate]);
 
-  const loadVendorOptions = useCallback(
-    (query: string, pageNum: number) =>
-      vendorService.getOptions(query, pageNum),
-    [],
-  );
-
   const loadCategoryOptions = useCallback(
     (query: string, pageNum: number) =>
       categoryService.getOptions(query, pageNum),
@@ -262,10 +234,6 @@ export default function ServiceEdit() {
   const validate = () => {
     const newErrors: Record<string, string> = {};
 
-    if (!form.vendor_id) {
-      newErrors.vendor_id = "Please select a vendor.";
-    }
-
     if (!form.category_id) {
       newErrors.category_id = "Please select a category.";
     }
@@ -280,14 +248,6 @@ export default function ServiceEdit() {
 
     if (!form.description.trim()) {
       newErrors.description = "Full description is required.";
-    }
-
-    if (!form.service_area.trim()) {
-      newErrors.service_area = "Service area is required.";
-    }
-
-    if (!form.pincode.trim()) {
-      newErrors.pincode = "Service pincode is required.";
     }
 
     if (!form.is_verified) {
@@ -325,7 +285,6 @@ export default function ServiceEdit() {
 
     try {
       const payload = new FormData();
-      payload.append("vendor_id", String(form.vendor_id));
       payload.append("category_id", String(form.category_id));
       if (form.subcategory_id)
         payload.append("subcategory_id", String(form.subcategory_id));
@@ -338,9 +297,6 @@ export default function ServiceEdit() {
         payload.append("short_description", form.short_description.trim());
       if (form.description.trim())
         payload.append("description", form.description.trim());
-      if (form.service_area.trim())
-        payload.append("service_area", form.service_area.trim());
-      if (form.pincode.trim()) payload.append("pincode", form.pincode.trim());
       payload.append("status", form.status === "Active" ? "1" : "0");
       payload.append("is_verified", form.is_verified ? "1" : "0");
 
@@ -426,47 +382,6 @@ export default function ServiceEdit() {
           </div>
         ) : (
           <div className="grid gap-6 p-6 md:grid-cols-2">
-            {/* Vendor Selection */}
-            <div>
-              <label
-                htmlFor="vendor_id"
-                className="mb-2 block text-sm font-medium text-slate-700"
-              >
-                Vendor <span className="text-red-500">*</span>
-              </label>
-
-              <AsyncSelect
-                value={form.vendor_id}
-                onChange={(val, opt) => {
-                  handleChange("vendor_id", val);
-                  if (opt?.data) setSelectedVendor(opt.data);
-                }}
-                loadOptions={loadVendorOptions}
-                placeholder="Search or select vendor..."
-                searchPlaceholder="Type vendor name..."
-                prefixIcon={<Users className="h-4 w-4" />}
-                initialSelectedOption={
-                  selectedVendor
-                    ? {
-                        value: String(selectedVendor.id),
-                        label:
-                          selectedVendor.business_name ||
-                          selectedVendor.owner_name ||
-                          `Vendor #${selectedVendor.id}`,
-                        subLabel: selectedVendor.owner_name
-                          ? `Owner: ${selectedVendor.owner_name}`
-                          : undefined,
-                        data: selectedVendor,
-                      }
-                    : null
-                }
-              />
-
-              {errors.vendor_id && (
-                <p className="mt-1 text-xs text-red-500">{errors.vendor_id}</p>
-              )}
-            </div>
-
             {/* Category Selection */}
             <div>
               <label
@@ -775,53 +690,6 @@ export default function ServiceEdit() {
               {errors.image && (
                 <p className="mt-1 text-xs text-red-500">{errors.image}</p>
               )}
-            </div>
-
-            {/* Area & Details */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:col-span-2">
-              <div>
-                <label
-                  htmlFor="service_area"
-                  className="mb-2 block text-sm font-medium text-slate-700"
-                >
-                  Service Area <span className="text-red-500">*</span>
-                </label>
-
-                <input
-                  id="service_area"
-                  type="text"
-                  required
-                  value={form.service_area}
-                  onChange={(e) => handleChange("service_area", e.target.value)}
-                  placeholder="e.g. South Delhi, Western Suburbs"
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
-                />
-                {errors.service_area && (
-                  <p className="mt-1 text-xs text-red-500">{errors.service_area}</p>
-                )}
-              </div>
-
-              <div>
-                <label
-                  htmlFor="pincode"
-                  className="mb-2 block text-sm font-medium text-slate-700"
-                >
-                  Service Pincode <span className="text-red-500">*</span>
-                </label>
-
-                <input
-                  id="pincode"
-                  type="text"
-                  required
-                  value={form.pincode}
-                  onChange={(e) => handleChange("pincode", e.target.value)}
-                  placeholder="e.g. 380001, 110001"
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
-                />
-                {errors.pincode && (
-                  <p className="mt-1 text-xs text-red-500">{errors.pincode}</p>
-                )}
-              </div>
             </div>
 
             {/* Status & Verified */}

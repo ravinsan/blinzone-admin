@@ -13,6 +13,9 @@ export interface Vendor {
   delivery_free_km?: string | number | null;
   delivery_charge_per_km?: string | number | null;
   delivery_time?: string | null;
+  service_area: 1 | 2;
+  pin_code?: string | null;
+  local_address?: string | null;
   status: "Active" | "Inactive";
   createdAt: string;
   created_at?: string;

@@ -40,7 +40,6 @@ export const formatService = (item: any): Service => {
 
   return {
     id: Number(item.id),
-    vendor_id: Number(item.vendor_id),
     category_id: Number(item.category_id),
     subcategory_id: item.subcategory_id ? Number(item.subcategory_id) : null,
     unit_id: item.unit_id ? Number(item.unit_id) : null,
@@ -52,14 +51,11 @@ export const formatService = (item: any): Service => {
     max_price: item.max_price ?? null,
     image: resolveImageUrl(item.image),
     experience: item.experience || null,
-    service_area: item.service_area || null,
-    pincode: item.pincode || null,
     status: isAct ? "Active" : "Inactive",
     is_verified: Boolean(item.is_verified),
     createdAt: created,
     created_at: item.created_at,
     updated_at: item.updated_at,
-    vendor: item.vendor || null,
     category: item.category || null,
     subcategory: item.subcategory || null,
     unit: item.unit || null,
@@ -75,9 +71,6 @@ export const serviceService = {
     const query = new URLSearchParams();
     if (params?.search && params.search.trim()) {
       query.append("search", params.search.trim());
-    }
-    if (params?.vendor_id && params.vendor_id !== "All") {
-      query.append("vendor_id", String(params.vendor_id));
     }
     if (params?.category_id && params.category_id !== "All") {
       query.append("category_id", String(params.category_id));

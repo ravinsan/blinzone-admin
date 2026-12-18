@@ -225,6 +225,7 @@ export default function VendorIndex() {
                 <th className="px-6 py-4 font-semibold text-slate-700">Vendor / Store</th>
                 <th className="px-6 py-4 font-semibold text-slate-700">Contact Details</th>
                 <th className="px-6 py-4 font-semibold text-slate-700">Reference By</th>
+                <th className="px-6 py-4 font-semibold text-slate-700">Service Area</th>
                 <th className="px-6 py-4 font-semibold text-slate-700">Categories & Subcategories</th>
                 <th className="px-6 py-4 font-semibold text-slate-700">Status</th>
                 <th className="px-6 py-4 font-semibold text-slate-700">Created Date</th>
@@ -252,6 +253,9 @@ export default function VendorIndex() {
                       <div className="h-4 w-28 rounded bg-slate-100" />
                     </td>
                     <td className="px-6 py-4">
+                      <div className="h-4 w-28 rounded bg-slate-100" />
+                    </td>
+                    <td className="px-6 py-4">
                       <div className="h-6 w-16 rounded-full bg-slate-100" />
                     </td>
                     <td className="px-6 py-4">
@@ -264,7 +268,7 @@ export default function VendorIndex() {
                 ))
               ) : vendors.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-6 py-12 text-center">
+                  <td colSpan={9} className="px-6 py-12 text-center">
                     <div className="mx-auto max-w-sm text-center">
                       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
                         <Users className="h-6 w-6" />
@@ -371,6 +375,30 @@ export default function VendorIndex() {
 
                       <td className="px-6 py-4 text-xs text-slate-600">
                         {vendor.reference_by || <span className="text-slate-400">-</span>}
+                      </td>
+
+                      <td className="px-6 py-4 text-xs">
+                        {vendor.service_area === 2 ? (
+                          <div className="space-y-1">
+                            <span className="inline-flex rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700">
+                              Local Area
+                            </span>
+                            {vendor.pin_code && (
+                              <p className="font-medium text-slate-700">
+                                Pin: {vendor.pin_code}
+                              </p>
+                            )}
+                            {vendor.local_address && (
+                              <p className="max-w-[180px] truncate text-slate-500" title={vendor.local_address}>
+                                {vendor.local_address}
+                              </p>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="inline-flex rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700">
+                            Pan India
+                          </span>
+                        )}
                       </td>
 
                       <td className="px-6 py-4">
