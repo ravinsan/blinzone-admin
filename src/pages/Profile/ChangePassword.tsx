@@ -3,8 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   CheckCircle2,
-  Eye,
-  EyeOff,
   KeyRound,
   Lock,
   Save,
@@ -13,6 +11,7 @@ import {
   UserRound,
 } from "lucide-react";
 import Swal from "sweetalert2";
+import { PasswordInput } from "@/components/ui/password-input";
 import { authService } from "@/services/authService";
 import type { ApiError } from "@/services/apiClient";
 
@@ -31,10 +30,6 @@ export default function ChangePassword() {
     new_password: "",
     new_password_confirmation: "",
   });
-
-  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -199,33 +194,15 @@ export default function ChangePassword() {
                   Current Password <span className="text-red-500">*</span>
                 </label>
 
-                <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  <input
-                    id="current_password"
-                    type={showCurrentPassword ? "text" : "password"}
-                    required
-                    value={form.current_password}
-                    onChange={(e) => handleChange("current_password", e.target.value)}
-                    placeholder="Enter current password..."
-                    className={`h-11 w-full rounded-xl border bg-white pl-10 pr-10 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 ${
-                      errors.current_password
-                        ? "border-red-400 ring-2 ring-red-100"
-                        : "border-slate-200"
-                    }`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-                  >
-                    {showCurrentPassword ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
+                <PasswordInput
+                  id="current_password"
+                  required
+                  value={form.current_password}
+                  onChange={(e) => handleChange("current_password", e.target.value)}
+                  placeholder="Enter current password..."
+                  leftIcon={<Lock className="h-4 w-4" />}
+                  hasError={!!errors.current_password}
+                />
 
                 {errors.current_password && (
                   <p className="mt-1 text-xs text-red-500">{errors.current_password}</p>
@@ -241,33 +218,15 @@ export default function ChangePassword() {
                   New Password <span className="text-red-500">*</span>
                 </label>
 
-                <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  <input
-                    id="new_password"
-                    type={showNewPassword ? "text" : "password"}
-                    required
-                    value={form.new_password}
-                    onChange={(e) => handleChange("new_password", e.target.value)}
-                    placeholder="At least 6 characters..."
-                    className={`h-11 w-full rounded-xl border bg-white pl-10 pr-10 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 ${
-                      errors.new_password
-                        ? "border-red-400 ring-2 ring-red-100"
-                        : "border-slate-200"
-                    }`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowNewPassword(!showNewPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-                  >
-                    {showNewPassword ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
+                <PasswordInput
+                  id="new_password"
+                  required
+                  value={form.new_password}
+                  onChange={(e) => handleChange("new_password", e.target.value)}
+                  placeholder="At least 6 characters..."
+                  leftIcon={<Lock className="h-4 w-4" />}
+                  hasError={!!errors.new_password}
+                />
 
                 {errors.new_password && (
                   <p className="mt-1 text-xs text-red-500">{errors.new_password}</p>
@@ -283,35 +242,17 @@ export default function ChangePassword() {
                   Confirm New Password <span className="text-red-500">*</span>
                 </label>
 
-                <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  <input
-                    id="new_password_confirmation"
-                    type={showConfirmPassword ? "text" : "password"}
-                    required
-                    value={form.new_password_confirmation}
-                    onChange={(e) =>
-                      handleChange("new_password_confirmation", e.target.value)
-                    }
-                    placeholder="Re-enter your new password..."
-                    className={`h-11 w-full rounded-xl border bg-white pl-10 pr-10 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 ${
-                      errors.new_password_confirmation
-                        ? "border-red-400 ring-2 ring-red-100"
-                        : "border-slate-200"
-                    }`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-                  >
-                    {showConfirmPassword ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
+                <PasswordInput
+                  id="new_password_confirmation"
+                  required
+                  value={form.new_password_confirmation}
+                  onChange={(e) =>
+                    handleChange("new_password_confirmation", e.target.value)
+                  }
+                  placeholder="Re-enter your new password..."
+                  leftIcon={<Lock className="h-4 w-4" />}
+                  hasError={!!errors.new_password_confirmation}
+                />
 
                 {errors.new_password_confirmation && (
                   <p className="mt-1 text-xs text-red-500">

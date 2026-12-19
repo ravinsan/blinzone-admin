@@ -242,10 +242,6 @@ export default function ServiceEdit() {
       newErrors.name = "Service name is required.";
     }
 
-    if (!form.short_description.trim()) {
-      newErrors.short_description = "Short description is required.";
-    }
-
     if (!form.description.trim()) {
       newErrors.description = "Full description is required.";
     }
@@ -591,13 +587,12 @@ export default function ServiceEdit() {
                 htmlFor="short_description"
                 className="mb-2 block text-sm font-medium text-slate-700"
               >
-                Short Description <span className="text-red-500">*</span>
+                Short Description
               </label>
 
               <input
                 id="short_description"
                 type="text"
-                required
                 value={form.short_description}
                 onChange={(e) =>
                   handleChange("short_description", e.target.value)

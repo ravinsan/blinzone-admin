@@ -23,6 +23,8 @@ type VendorServiceAreaFieldProps = {
 /**
  * Validates conditional pin_code and local_address requirements when Local Area is selected.
  */
+export const INDIAN_PIN_CODE_REGEX = /^[1-9]\d{5}$/;
+
 export function validateServiceAreaFields(values: {
   service_area: string;
   pin_code: string;
@@ -31,8 +33,12 @@ export function validateServiceAreaFields(values: {
   const errors: Record<string, string> = {};
 
   if (values.service_area === SERVICE_AREA_LOCAL) {
-    if (!values.pin_code.trim()) {
+    const trimmedPin = values.pin_code.trim();
+    if (!trimmedPin) {
       errors.pin_code = "Pin code is required for local area.";
+    } else if (!INDIAN_PIN_CODE_REGEX.test(trimmedPin)) {
+      errors.pin_code =
+        "Enter a valid 6-digit Indian pin code (starts with 1-9).";
     }
     if (!values.local_address.trim()) {
       errors.local_address = "Local address is required for local area.";
@@ -58,13 +64,11 @@ export default function VendorServiceAreaField({
     {
       value: SERVICE_AREA_PAN_INDIA,
       label: "Pan India",
-      description: "Serve customers across all locations in India",
       icon: Globe,
     },
     {
       value: SERVICE_AREA_LOCAL,
       label: "Local Area",
-      description: "Serve a specific pin code and local address",
       icon: MapPin,
     },
   ];
@@ -75,9 +79,6 @@ export default function VendorServiceAreaField({
         <label className="block text-sm font-medium text-slate-700">
           Service Area <span className="text-red-500">*</span>
         </label>
-        <p className="mt-0.5 text-xs text-slate-500">
-          Choose whether this vendor serves Pan India or a specific local area.
-        </p>
 
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {options.map((opt) => {
@@ -87,7 +88,7 @@ export default function VendorServiceAreaField({
             return (
               <label
                 key={opt.value}
-                className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition ${
+                className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-3 transition ${
                   selected
                     ? "border-blue-500 bg-blue-50/60 ring-2 ring-blue-100"
                     : "border-slate-200 bg-white hover:border-blue-300"
@@ -100,21 +101,16 @@ export default function VendorServiceAreaField({
                   checked={selected}
                   disabled={disabled}
                   onChange={() => onServiceAreaChange(opt.value)}
-                  className="mt-1 h-4 w-4 text-blue-600 focus:ring-blue-500"
+                  className="h-4 w-4 text-blue-600 focus:ring-blue-500"
                 />
-                <span className="flex min-w-0 flex-1 items-start gap-2.5">
+                <span className="flex min-w-0 flex-1 items-center gap-2">
                   <Icon
-                    className={`mt-0.5 h-4 w-4 shrink-0 ${
+                    className={`h-4 w-4 shrink-0 ${
                       selected ? "text-blue-600" : "text-slate-400"
                     }`}
                   />
-                  <span>
-                    <span className="block text-sm font-semibold text-slate-800">
-                      {opt.label}
-                    </span>
-                    <span className="block text-xs text-slate-500">
-                      {opt.description}
-                    </span>
+                  <span className="text-sm font-semibold text-slate-800">
+                    {opt.label}
                   </span>
                 </span>
               </label>
@@ -139,10 +135,15 @@ export default function VendorServiceAreaField({
             <input
               id="pin_code"
               type="text"
+              inputMode="numeric"
+              maxLength={6}
+              pattern="[1-9][0-9]{5}"
               value={pinCode}
               disabled={disabled}
-              onChange={(e) => onPinCodeChange(e.target.value)}
-              placeholder="e.g. 201306, 110001"
+              onChange={(e) =>
+                onPinCodeChange(e.target.value.replace(/\D/g, "").slice(0, 6))
+              }
+              placeholder="e.g. 201306"
               className={`h-11 w-full rounded-xl border bg-white px-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 ${
                 errors.pin_code
                   ? "border-red-400 ring-2 ring-red-100"

@@ -114,9 +114,8 @@ export const userService = {
   },
 
   async update(id: number | string, data: FormData): Promise<any> {
-    return api.patch(`/users/${id}`, data, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
+    data.set("_method", "PATCH");
+    return api.post(`/users/${id}`, data);
   },
 
   async delete(id: number | string): Promise<any> {

@@ -2,6 +2,8 @@ import { useEffect, useState, type FormEvent, type ChangeEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Lock, Mail, Phone, Save, Shield, Upload, UserRound, X } from "lucide-react";
 import Swal from "sweetalert2";
+import { PasswordInput } from "@/components/ui/password-input";
+import { parseApiError } from "@/services/apiClient";
 import { userService } from "@/services/userService";
 import { roleService } from "@/services/roleService";
 import type { Role } from "@/types/role";
@@ -121,21 +123,19 @@ export default function UserCreate() {
       navigate("/users");
     } catch (error: any) {
       console.error(error);
-      const apiErrors = error?.response?.data?.errors;
-      if (apiErrors) {
-        const flat: Record<string, string> = {};
-        Object.keys(apiErrors).forEach((k) => {
-          flat[k] = Array.isArray(apiErrors[k]) ? apiErrors[k][0] : apiErrors[k];
-        });
-        setErrors(flat);
-      } else {
-        Swal.fire({
-          title: "Error",
-          text: error?.response?.data?.message || "Failed to create user.",
-          icon: "error",
-          confirmButtonColor: "#2563eb",
-        });
+      const { message, fieldErrors } = parseApiError(
+        error,
+        "Failed to create user.",
+      );
+      if (Object.keys(fieldErrors).length > 0) {
+        setErrors(fieldErrors);
       }
+      await Swal.fire({
+        title: "Error",
+        text: message,
+        icon: "error",
+        confirmButtonColor: "#2563eb",
+      });
     } finally {
       setSubmitting(false);
     }
@@ -303,21 +303,15 @@ export default function UserCreate() {
             >
               Login Password <span className="text-red-500">*</span>
             </label>
-            <div className="relative">
-              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                id="password"
-                type="password"
-                value={form.password}
-                onChange={(e) => handleChange("password", e.target.value)}
-                placeholder="At least 6 characters..."
-                className={`h-11 w-full rounded-xl border bg-white pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 ${
-                  errors.password
-                    ? "border-red-400 ring-2 ring-red-100"
-                    : "border-slate-200"
-                }`}
-              />
-            </div>
+            <PasswordInput
+              id="password"
+              value={form.password}
+              onChange={(e) => handleChange("password", e.target.value)}
+              placeholder="At least 6 characters..."
+              autoComplete="new-password"
+              leftIcon={<Lock className="h-4 w-4" />}
+              hasError={!!errors.password}
+            />
             {errors.password && (
               <p className="mt-1 text-xs text-red-500">{errors.password}</p>
             )}
@@ -331,23 +325,17 @@ export default function UserCreate() {
             >
               Confirm Password <span className="text-red-500">*</span>
             </label>
-            <div className="relative">
-              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                id="password_confirmation"
-                type="password"
-                value={form.password_confirmation}
-                onChange={(e) =>
-                  handleChange("password_confirmation", e.target.value)
-                }
-                placeholder="Re-enter password..."
-                className={`h-11 w-full rounded-xl border bg-white pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 ${
-                  errors.password_confirmation
-                    ? "border-red-400 ring-2 ring-red-100"
-                    : "border-slate-200"
-                }`}
-              />
-            </div>
+            <PasswordInput
+              id="password_confirmation"
+              value={form.password_confirmation}
+              onChange={(e) =>
+                handleChange("password_confirmation", e.target.value)
+              }
+              placeholder="Re-enter password..."
+              autoComplete="new-password"
+              leftIcon={<Lock className="h-4 w-4" />}
+              hasError={!!errors.password_confirmation}
+            />
             {errors.password_confirmation && (
               <p className="mt-1 text-xs text-red-500">
                 {errors.password_confirmation}
@@ -395,6 +383,11 @@ export default function UserCreate() {
                 </div>
               )}
             </div>
+            {errors.profile_picture && (
+              <p className="mt-1 text-xs text-red-500">
+                {errors.profile_picture}
+              </p>
+            )}
           </div>
         </div>
 

@@ -66,7 +66,7 @@ export default function CategoryEdit() {
             category.order_no !== null && category.order_no !== undefined
               ? String(category.order_no)
               : "",
-          description: category.description,
+          description: category.description ?? "",
           status: category.status,
         });
         setExistingImageUrl(category.image ?? null);
@@ -132,6 +132,10 @@ export default function CategoryEdit() {
       newErrors.slug = "Slug is required.";
     }
 
+    if (!form.description.trim()) {
+      newErrors.description = "Description is required.";
+    }
+
     return newErrors;
   };
 
@@ -159,7 +163,7 @@ export default function CategoryEdit() {
       if (form.order_no !== "") {
         payload.append("order_no", form.order_no);
       }
-      payload.append("description", form.description);
+      payload.append("description", form.description.trim());
       payload.append("status", form.status === "Active" ? "1" : "0");
       if (imageFile) {
         payload.append("image", imageFile);
@@ -365,12 +369,13 @@ export default function CategoryEdit() {
               htmlFor="description"
               className="mb-2 block text-sm font-medium text-slate-700"
             >
-              Description
+              Description <span className="text-red-500">*</span>
             </label>
 
             <textarea
               id="description"
               rows={5}
+              required
               value={form.description}
               onChange={(event) =>
                 handleChange(
@@ -378,8 +383,18 @@ export default function CategoryEdit() {
                   event.target.value
                 )
               }
-              className="w-full resize-none rounded-xl border border-slate-200 px-3 py-3 text-sm text-slate-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+              className={`w-full resize-none rounded-xl border bg-white px-3 py-3 text-sm text-slate-700 outline-none transition ${
+                errors.description
+                  ? "border-red-400 focus:ring-2 focus:ring-red-100"
+                  : "border-slate-200 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+              }`}
             />
+
+            {errors.description && (
+              <p className="mt-1 text-xs text-red-500">
+                {errors.description}
+              </p>
+            )}
           </div>
         </div>
 

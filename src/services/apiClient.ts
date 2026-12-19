@@ -67,6 +67,38 @@ export interface ApiError {
   status?: number;
   errors?: Record<string, string[]>;
   raw?: any;
+  response?: AxiosResponse;
+}
+
+/**
+ * Extracts a server error message and flattened field validation map from an ApiError or AxiosError.
+ */
+export function parseApiError(
+  error: unknown,
+  fallback = "An unexpected error occurred.",
+): { message: string; fieldErrors: Record<string, string> } {
+  const err = error as any;
+  const rawErrors = err?.errors ?? err?.response?.data?.errors;
+  const fieldErrors: Record<string, string> = {};
+
+  if (rawErrors && typeof rawErrors === "object") {
+    Object.keys(rawErrors).forEach((key) => {
+      const val = rawErrors[key];
+      const msg = Array.isArray(val) ? val[0] : val;
+      if (typeof msg === "string" && msg.trim()) {
+        fieldErrors[key] = msg;
+      }
+    });
+  }
+
+  const firstFieldError = Object.values(fieldErrors)[0];
+  const message =
+    err?.message ||
+    err?.response?.data?.message ||
+    firstFieldError ||
+    fallback;
+
+  return { message, fieldErrors };
 }
 
 // Response Interceptor: Uniform error handling & 401 redirect
@@ -102,6 +134,7 @@ apiClient.interceptors.response.use(
       status,
       errors: responseData?.errors,
       raw: responseData,
+      response: error.response,
     };
 
     return Promise.reject(customError);
