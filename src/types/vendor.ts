@@ -44,6 +44,7 @@ export interface VendorCategoryAssignment {
 export interface VendorFilterParams {
   search?: string;
   status?: string;
+  service_area?: string | number;
   user_id?: number | string;
   page?: number;
   per_page?: number;

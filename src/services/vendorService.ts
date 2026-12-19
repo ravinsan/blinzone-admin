@@ -103,6 +103,9 @@ export const vendorService = {
     if (params?.status && params.status !== "All") {
       query.append("status", params.status === "Active" ? "1" : "0");
     }
+    if (params?.service_area !== undefined && params?.service_area !== null && String(params.service_area) !== "" && params.service_area !== "All") {
+      query.append("service_area", String(params.service_area));
+    }
     if (params?.user_id) query.append("user_id", String(params.user_id));
     if (params?.page) query.append("page", String(params.page));
     if (params?.per_page) query.append("per_page", String(params.per_page));

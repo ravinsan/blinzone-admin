@@ -3,13 +3,16 @@ import { Link } from "react-router-dom";
 import Swal from "sweetalert2";
 import {
   Building2,
+  ChevronDown,
   ChevronRight,
+  CircleDot,
   CreditCard,
   Edit,
   Mail,
   MapPin,
   Phone,
   Plus,
+  RotateCcw,
   Search,
   Trash2,
   Users,
@@ -28,6 +31,7 @@ export default function VendorIndex() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [status, setStatus] = useState("All");
+  const [serviceArea, setServiceArea] = useState("All");
 
   // Server-side pagination states
   const [currentPage, setCurrentPage] = useState(1);
@@ -53,6 +57,7 @@ export default function VendorIndex() {
       const res = await vendorService.getAll({
         search: debouncedSearch.trim() || undefined,
         status: status !== "All" ? status : undefined,
+        service_area: serviceArea !== "All" ? serviceArea : undefined,
         page: currentPage,
       });
 
@@ -69,11 +74,22 @@ export default function VendorIndex() {
     } finally {
       setLoading(false);
     }
-  }, [debouncedSearch, status, currentPage]);
+  }, [debouncedSearch, status, serviceArea, currentPage]);
 
   useEffect(() => {
     loadVendors();
   }, [loadVendors]);
+
+  const hasActiveFilters =
+    Boolean(search.trim()) || status !== "All" || serviceArea !== "All";
+
+  const handleClearFilters = () => {
+    setSearch("");
+    setDebouncedSearch("");
+    setStatus("All");
+    setServiceArea("All");
+    setCurrentPage(1);
+  };
 
   // Toggle Status
   const handleToggleStatus = async (item: Vendor) => {
@@ -193,25 +209,92 @@ export default function VendorIndex() {
               )}
             </div>
 
-            {/* Status Filter Tabs */}
-            <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-1">
-              {["All", "Active", "Inactive"].map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => {
-                    setStatus(item);
+            {/* Filter Dropdowns */}
+            <div className="grid grid-cols-1 gap-2.5 sm:flex sm:flex-wrap sm:items-center">
+              {/* Service Area Dropdown */}
+              <div className="relative sm:min-w-[185px]">
+                <MapPin
+                  className={`pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 transition ${
+                    serviceArea !== "All" ? "text-blue-600" : "text-slate-400"
+                  }`}
+                />
+                <select
+                  id="vendor-service-area-filter"
+                  aria-label="Filter by service area"
+                  value={serviceArea}
+                  onChange={(e) => {
+                    setServiceArea(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                    status === item
-                      ? "bg-white text-blue-600 shadow-sm"
-                      : "text-slate-600 hover:text-slate-900"
+                  className={`h-11 w-full appearance-none rounded-xl border pl-9 pr-9 text-sm font-medium outline-none transition cursor-pointer ${
+                    serviceArea !== "All"
+                      ? "border-blue-300 bg-blue-50/70 text-blue-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                      : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-100"
                   }`}
                 >
-                  {item}
+                  <option value="All">All Service Areas</option>
+                  <option value="1">Pan India</option>
+                  <option value="2">Local Area</option>
+                </select>
+                <ChevronDown
+                  className={`pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 transition ${
+                    serviceArea !== "All" ? "text-blue-600" : "text-slate-400"
+                  }`}
+                />
+              </div>
+
+              {/* Status Dropdown */}
+              <div className="relative sm:min-w-[155px]">
+                {status === "Active" ? (
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-emerald-500" />
+                ) : status === "Inactive" ? (
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-red-500" />
+                ) : (
+                  <CircleDot className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                )}
+                <select
+                  id="vendor-status-filter"
+                  aria-label="Filter by status"
+                  value={status}
+                  onChange={(e) => {
+                    setStatus(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                  className={`h-11 w-full appearance-none rounded-xl border pl-9 pr-9 text-sm font-medium outline-none transition cursor-pointer ${
+                    status === "Active"
+                      ? "border-emerald-300 bg-emerald-50/70 text-emerald-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                      : status === "Inactive"
+                        ? "border-red-300 bg-red-50/70 text-red-700 focus:border-red-500 focus:ring-2 focus:ring-red-100"
+                        : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-100"
+                  }`}
+                >
+                  <option value="All">All Status</option>
+                  <option value="Active">Active</option>
+                  <option value="Inactive">Inactive</option>
+                </select>
+                <ChevronDown
+                  className={`pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 transition ${
+                    status === "Active"
+                      ? "text-emerald-600"
+                      : status === "Inactive"
+                        ? "text-red-600"
+                        : "text-slate-400"
+                  }`}
+                />
+              </div>
+
+              {/* Clear Filters */}
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={handleClearFilters}
+                  className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-800 cursor-pointer"
+                  title="Reset all filters"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>Reset</span>
                 </button>
-              ))}
+              )}
             </div>
           </div>
         </div>
@@ -277,11 +360,21 @@ export default function VendorIndex() {
                         No Vendors Found
                       </h3>
                       <p className="mt-1 text-sm text-slate-500">
-                        {debouncedSearch || status !== "All"
+                        {debouncedSearch || status !== "All" || serviceArea !== "All"
                           ? "No vendors match your search criteria. Try clearing filters."
                           : "Start onboarding vendors to show them here."}
                       </p>
-                      <div className="mt-5">
+                      <div className="mt-5 flex items-center justify-center gap-2.5">
+                        {hasActiveFilters && (
+                          <button
+                            type="button"
+                            onClick={handleClearFilters}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer"
+                          >
+                            <RotateCcw className="h-4 w-4" />
+                            Clear Filters
+                          </button>
+                        )}
                         <Link
                           to="/vendors/create"
                           className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 cursor-pointer"
