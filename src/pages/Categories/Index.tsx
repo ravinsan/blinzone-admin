@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import { categoryService, type CategoryItem } from "@/services/categoryService";
+import AsyncSelect, { type AsyncOption } from "@/components/ui/async-select";
 import Pagination from "@/components/ui/pagination";
 
 import {
@@ -51,18 +52,42 @@ export default function CategoryIndex() {
 
   const [sortKey, setSortKey] = useState<SortKey>("id");
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
-  const [parentOptions, setParentOptions] = useState<string[]>([]);
 
-  // Load parent categories for filter dropdown once
-  useEffect(() => {
-    categoryService.getAllList().then((allCats: CategoryItem[]) => {
-      const names: string[] = allCats
-        .map((c: CategoryItem) => c.parent)
-        .filter((p: string) => Boolean(p && p !== "Main Category"));
-      const list: string[] = ["Main Category", ...Array.from(new Set(names))];
-      setParentOptions(list);
-    }).catch(console.error);
-  }, []);
+  // Load parent category options on demand with search and pagination
+  const loadParentOptions = useCallback(
+    async (query: string, pageNum: number) => {
+      const res = await categoryService.getAll({
+        parent_id: 0,
+        search: query.trim() || undefined,
+        page: pageNum,
+        per_page: 20,
+      });
+
+      const fetchedOptions: AsyncOption[] = (res.data || []).map((category) => ({
+        value: String(category.id),
+        label: category.name,
+        subLabel: category.status === "Inactive" ? "Inactive" : undefined,
+        data: category,
+      }));
+
+      const normalizedQuery = query.trim().toLowerCase();
+      const includeMainOption =
+        pageNum === 1 &&
+        (!normalizedQuery ||
+          "main category".includes(normalizedQuery) ||
+          normalizedQuery.includes("#"));
+
+      const options: AsyncOption[] = includeMainOption
+        ? [{ value: "0", label: "Main Category (#)" }, ...fetchedOptions]
+        : fetchedOptions;
+
+      return {
+        options,
+        hasMore: (res.current_page || 1) < (res.last_page || 1),
+      };
+    },
+    []
+  );
 
   // Fetch categories from API with pagination
   const loadCategories = useCallback(async () => {
@@ -71,7 +96,7 @@ export default function CategoryIndex() {
       const searchTerm = search.trim();
       const showParentCategories = searchTerm === "#";
 
-      if (searchTerm && !showParentCategories) {
+      if (parent === "All" && searchTerm && !showParentCategories) {
         const matchingParents = (await categoryService.getParentCategories())
           .filter((category) =>
             category.name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -80,12 +105,12 @@ export default function CategoryIndex() {
         if (matchingParents.length > 0) {
           const categoryGroups = await Promise.all(
             matchingParents.map(async (parentCategory) => {
-              const [parent, children] = await Promise.all([
+              const [parentItem, children] = await Promise.all([
                 categoryService.getById(parentCategory.id),
                 categoryService.getSubCategories(parentCategory.id),
               ]);
               return [
-                ...(parent ? [parent] : []),
+                ...(parentItem ? [parentItem] : []),
                 ...children.map((child) => ({
                   ...child,
                   parent: parentCategory.name,
@@ -113,7 +138,12 @@ export default function CategoryIndex() {
       const res = await categoryService.getAll({
         page: currentPage,
         search: showParentCategories ? undefined : searchTerm || undefined,
-        parent_id: showParentCategories ? 0 : undefined,
+        parent_id:
+          parent !== "All"
+            ? parent
+            : showParentCategories
+              ? 0
+              : undefined,
         status: status !== "All" ? status : undefined,
       });
 
@@ -128,7 +158,7 @@ export default function CategoryIndex() {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, search, status]);
+  }, [currentPage, search, status, parent]);
 
   useEffect(() => {
     loadCategories();
@@ -139,11 +169,7 @@ export default function CategoryIndex() {
   // =========================================================
 
   const displayedCategories = useMemo(() => {
-    let data = [...categories];
-
-    if (parent !== "All") {
-      data = data.filter((c) => c.parent === parent);
-    }
+    const data = [...categories];
 
     data.sort((a, b) => {
       let valueA: string | number = a[sortKey] ?? "";
@@ -166,7 +192,7 @@ export default function CategoryIndex() {
     });
 
     return data;
-  }, [categories, parent, sortKey, sortDirection]);
+  }, [categories, sortKey, sortDirection]);
 
   // =========================================================
   // SEARCH
@@ -513,30 +539,15 @@ export default function CategoryIndex() {
                   Parent Category
                 </label>
 
-                <select
-                  value={parent}
-                  onChange={(event) =>
-                    handleParentFilter(
-                      event.target.value
-                    )
-                  }
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
-                >
-                  <option value="All">
-                    All Parent Categories
-                  </option>
-
-                  {parentOptions.map(
-                    (parentName) => (
-                      <option
-                        key={parentName}
-                        value={parentName}
-                      >
-                        {parentName === "Main Category" ? "#" : parentName}
-                      </option>
-                    )
-                  )}
-                </select>
+                <AsyncSelect
+                  value={parent === "All" ? "" : parent}
+                  onChange={(value) => handleParentFilter(value || "All")}
+                  loadOptions={loadParentOptions}
+                  allOptionLabel="All Parent Categories"
+                  placeholder="All Parent Categories"
+                  searchPlaceholder="Search parent category..."
+                  isClearable
+                />
               </div>
             </div>
           )}
